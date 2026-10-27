@@ -105,7 +105,6 @@
     vivaldi
     vivaldi-ffmpeg-codecs
     vlc
-    warp-terminal
     wineWow64Packages.waylandFull
     winetricks
     zathura
