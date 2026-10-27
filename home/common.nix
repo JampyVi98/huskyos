@@ -14,6 +14,7 @@
     stateVersion = "25.05";
     sessionPath = [
       "$HOME/.local/bin"
+      "$HOME/.herdr-projects/data/bin"
     ];
     packages = [
       (pkgs.writeShellScriptBin "kando-term-run" ''

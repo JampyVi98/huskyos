@@ -50,7 +50,6 @@ in {
       kernelModules = ["uvcvideo"];
       plymouth.enable = true;
       consoleLogLevel = 0;
-      initrd.verbose = false;
       kernelParams = [
         "quiet"
         "splash"
@@ -209,6 +208,9 @@ in {
     documentation.doc.enable = false;
     programs.zsh.enable = true;
     environment.localBinInPath = true;
+    environment.extraInit = ''
+      export PATH="$HOME/.herdr-projects/data/bin:$PATH"
+    '';
     environment.pathsToLink = ["/share/zsh"];
 
     services = {

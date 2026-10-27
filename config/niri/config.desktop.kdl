@@ -199,7 +199,7 @@ binds {
 
     Mod+Return hotkey-overlay-title="Open a Terminal: ghostty" { spawn "ghostty"; }
     Alt+Space hotkey-overlay-title="Noctalia Launcher" { spawn-sh "noctalia-shell ipc call launcher toggle"; }
-    Mod+V hotkey-overlay-title="Clipboard History" { spawn-sh "noctalia-shell ipc call plugin togglePanel clipboard"; }
+    Mod+V hotkey-overlay-title="Clipboard History" { spawn-sh "noctalia-shell ipc call launcher clipboard"; }
     Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
     Super+Shift+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn-sh "noctalia-shell ipc call lockScreen lock"; }
     Mod+Space hotkey-overlay-title="Switch Keyboard Layout" { switch-layout "next"; }

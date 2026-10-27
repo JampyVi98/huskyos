@@ -33,6 +33,7 @@
     parallel
     pciutils
     resources
+    ripgrep
     screen
     smartmontools
     statix
@@ -55,6 +56,7 @@
     # distrobox
     antigravity-cli
     astro-language-server
+    bubblewrap
     codex
     docker-compose
     fnm

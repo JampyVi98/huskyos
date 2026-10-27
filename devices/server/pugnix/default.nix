@@ -33,7 +33,7 @@
   };
 
   # Trust jampyvi to allow remote deployments (copying closures)
-  nix.settings.trusted-users = [ "root" "jampyvi" ];
+  nix.settings.trusted-users = ["root" "jampyvi"];
 
   # User configuration
   users.users.jampyvi = {
@@ -52,7 +52,7 @@
   # We just specify some custom kernel settings.
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;
-    supportedFilesystems = lib.mkForce [ "vfat" "ext4" ];
+    supportedFilesystems = lib.mkForce ["vfat" "ext4"];
   };
 
   # Custom packages for PugNix server
@@ -62,8 +62,11 @@
     unzip
     tealdeer
     docker-compose
+    gh
+    micro
     nmap
     superfile
+    zellij
   ];
 
   # Disable some desktop-oriented virtualisation features from baseline.server if not needed

@@ -75,15 +75,20 @@ in {
       whois
     ];
 
+    environment.shellAliases = {
+      spf = "superfile";
+    };
+
     services = {
       tailscale.enable = true;
       qemuGuest.enable = true;
     };
 
     virtualisation.docker = {
-      rootless = {
+      enable = true;
+      autoPrune = {
         enable = true;
-        setSocketVariable = true;
+        dates = "weekly";
       };
     };
 

@@ -10,8 +10,6 @@ in {
   home.file = {
     ".config/noctalia/plugins/translator".source = noctalia-plugins + "/translator";
     ".config/noctalia/plugins/privacy-indicator".source = noctalia-plugins + "/privacy-indicator";
-    ".config/noctalia/plugins/noctalia-calculator".source = noctalia-plugins + "/noctalia-calculator";
     ".config/noctalia/plugins/tailscale".source = noctalia-plugins + "/tailscale";
-    ".config/noctalia/plugins/clipboard".source = noctalia-plugins + "/clipboard";
   };
 }

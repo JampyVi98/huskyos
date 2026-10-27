@@ -21,11 +21,11 @@
     enable = true;
     enableCompletion = true;
 
-    # initExtra = ''
-    #   # Fix locale issues over SSH causing duplicated characters and broken prompts
-    #   export LANG="en_US.UTF-8"
-    #   export LC_ALL="en_US.UTF-8"
-    # '';
+    envExtra = ''
+      if [[ ":$PATH:" != *":$HOME/.herdr-projects/data/bin:"* ]]; then
+        export PATH="$HOME/.herdr-projects/data/bin:$PATH"
+      fi
+    '';
 
     autosuggestion = {
       enable = true;
@@ -64,9 +64,11 @@
       repair = "nix-store --verify --check-contents --repair";
 
       # ls = "eza";
+      spf = "superfile";
       battery-health = "upower -i /org/freedesktop/UPower/devices/battery_BAT0";
       lz = "lazyssh";
       lg = "lazygit";
+      ld = "lazydocker";
       borg_backup = "systemctl restart borgbackup-job-${hostName}-home";
       borg_logs = "journalctl -u borgbackup-job-${hostName}-home";
       antigravity = "agy";
