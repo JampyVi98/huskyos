@@ -22,6 +22,11 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
+    ryoku = {
+      url = "github:aethctl/Ryoku-on-NixOS";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
     agenix = {
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs-stable";
