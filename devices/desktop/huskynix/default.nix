@@ -44,6 +44,11 @@ in {
   # hostname
   networking.hostName = "HuskyNix";
 
+  # Display Manager: Ryoku SDDM theme
+  services.displayManager.noctalia-greeter.enable = false;
+  services.displayManager.sddm.enable = true;
+  catppuccin.sddm.enable = false;
+
   workstation = {
     baseline = {
       enable = true; # enable baseline config

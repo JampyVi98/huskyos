@@ -43,7 +43,7 @@ in {
 
     services.displayManager = {
       sddm = {
-        enable = false;
+        enable = lib.mkDefault false;
         wayland = {
           enable = true;
         };
@@ -57,7 +57,7 @@ in {
     };
 
     services.displayManager.noctalia-greeter = {
-      enable = true;
+      enable = lib.mkDefault true;
     };
 
     security.pam.services.greetd.fprintAuth = false;
