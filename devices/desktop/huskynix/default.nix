@@ -47,6 +47,32 @@ in {
   # Display Manager: Ryoku SDDM theme
   services.displayManager.noctalia-greeter.enable = false;
   services.displayManager.sddm.enable = true;
+  services.displayManager.sddm.wayland.compositorCommand = let
+    westonIni = pkgs.writeText "weston.ini" ''
+      [libinput]
+      enable-tap=true
+      left-handed=false
+
+      [keyboard]
+      keymap_model=pc104
+      keymap_layout=latam
+      keymap_options=terminate:ctrl_alt_bksp
+
+      [output]
+      name=DP-10
+      mode=preferred
+
+      [output]
+      name=HDMI-A-2
+      mode=preferred
+
+      [output]
+      name=DP-9
+      mode=preferred
+      transform=rotate-270
+      scale=2
+    '';
+  in "${pkgs.weston}/bin/weston --shell=kiosk -c ${westonIni}";
   catppuccin.sddm.enable = false;
 
   workstation = {
