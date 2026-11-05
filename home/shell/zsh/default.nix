@@ -22,6 +22,9 @@
     enableCompletion = true;
 
     envExtra = ''
+      if [[ ":$PATH:" != *":/run/wrappers/bin:"* ]]; then
+        export PATH="/run/wrappers/bin:$PATH"
+      fi
       if [[ ":$PATH:" != *":$HOME/.herdr-projects/data/bin:"* ]]; then
         export PATH="$HOME/.herdr-projects/data/bin:$PATH"
       fi
@@ -55,8 +58,8 @@
       nr = "nix run";
       ns = "nix-shell -p";
       nu = "nix-update";
-      nos = "nh os switch ~/nixos -H huskynix";
-      npu = "nh os switch ~/nixos -H huskynix --update";
+      nos = "nh os switch ~/nixos -H huskynix -e /run/wrappers/bin/sudo";
+      npu = "nh os switch ~/nixos -H huskynix --update -e /run/wrappers/bin/sudo";
       nhs = "nh home switch ~/nixos -H huskynix";
       nrp = "nh os switch ~/nixos -H pugnix --target-host jampyvi@192.168.18.110";
 
