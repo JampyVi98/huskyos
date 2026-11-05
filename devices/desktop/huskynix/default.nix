@@ -13,13 +13,23 @@
     ];
   };
 in {
-  nixpkgs.overlays = [inputs.millennium.overlays.default];
+  nixpkgs.overlays = [
+    inputs.millennium.overlays.default
+    (final: prev: {
+      opencode = prev.opencode.overrideAttrs (old: {
+        node_modules = old.node_modules.overrideAttrs (_: {
+          outputHash = "sha256-prx9dX7kUvs/E3zopkaPk5LXh3xJAy5sZeum/W8L7cA=";
+        });
+      });
+    })
+  ];
   imports = [
     ./hardware-configuration.nix
     # ./backup.nix
     ../../../modules/baseline.nix # <-- shared config between laptop/desktop
     ../../../modules/flatpak.nix
     ../../../modules/niri.nix #     <-- niri environment
+    ../../../modules/ryoku.nix # <-- ryoku environment
     ../../../modules/kde.nix # <-- kde environment
     ../../../modules/mount.nix
     ../../../modules/packages.nix
@@ -45,6 +55,7 @@ in {
       };
     };
     niri.enable = true; # change to a different profile if you want
+    ryoku.enable = true;
     kde.enable = false;
     polkit.enable = true;
     ssh.enable = true; # enable default ssh configuration + authorized yubikeys
