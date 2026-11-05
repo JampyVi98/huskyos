@@ -48,7 +48,6 @@ in {
   services.displayManager.noctalia-greeter.enable = false;
   services.displayManager.sddm.enable = true;
   catppuccin.sddm.enable = false;
-  security.pam.services.sddm.fprintAuth = false;
 
   workstation = {
     baseline = {
