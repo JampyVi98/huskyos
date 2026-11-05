@@ -59,18 +59,16 @@ in {
       keymap_options=terminate:ctrl_alt_bksp
 
       [output]
-      name=DP-10
-      mode=preferred
+      name=DP-9
+      mode=off
 
       [output]
       name=HDMI-A-2
-      mode=preferred
+      mode=off
 
       [output]
-      name=DP-9
+      name=DP-10
       mode=preferred
-      transform=rotate-270
-      scale=2
     '';
   in "${pkgs.weston}/bin/weston --shell=kiosk -c ${westonIni}";
   catppuccin.sddm.enable = false;
