@@ -11,7 +11,14 @@ in {
     inputs.noctalia-greeter.nixosModules.default
   ];
 
-  options.workstation.niri.enable = lib.mkEnableOption "Niri-based workstation environment with Noctalia Shell";
+  options.workstation.niri = {
+    enable = lib.mkEnableOption "Niri-based workstation environment with Noctalia Shell";
+    autoLogin = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Whether to automatically log in to Niri on boot without showing the greeter";
+    };
+  };
 
   config = lib.mkIf cfg.enable {
     programs.niri.enable = true;
@@ -55,7 +62,7 @@ in {
 
     security.pam.services.greetd.fprintAuth = false;
 
-    services.greetd.settings.initial_session = {
+    services.greetd.settings.initial_session = lib.mkIf cfg.autoLogin {
       command = "${config.programs.niri.package}/bin/niri-session";
       user = "jampyvi";
     };
