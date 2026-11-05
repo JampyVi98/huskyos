@@ -17,3 +17,8 @@ result-*
 
 # Local secrets
 smb-secrets
+
+# Agent & superpowers scratch
+.superpowers/
+.worktrees/
+
