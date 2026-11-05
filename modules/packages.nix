@@ -61,7 +61,6 @@
     docker-compose
     fnm
     google-lighthouse
-    inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
     nodejs_24
     pnpm
     (python312.withPackages (ps:
@@ -94,6 +93,9 @@
     gnome-calculator
     gnome-disk-utility
     gnome-boxes
+    # Herdr desktop app + its `hc` CLI (herdr-core) for agents
+    herdr-core
+    herdr-desktop
     lazydocker
     libreoffice
     lutris

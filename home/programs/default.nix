@@ -6,6 +6,7 @@
     ./gh.nix
     ./git.nix
     ./gpg.nix
+    ./herdr.nix
     ./kitty.nix
     # ./mpv.nix
     # ./obs-studio.nix
