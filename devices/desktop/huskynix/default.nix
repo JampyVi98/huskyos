@@ -46,32 +46,96 @@ in {
 
   # Display Manager: Ryoku SDDM theme
   services.displayManager.noctalia-greeter.enable = false;
-  services.displayManager.sddm.enable = true;
-  services.displayManager.sddm.wayland.compositorCommand = let
-    westonIni = pkgs.writeText "weston.ini" ''
-      [libinput]
-      enable-tap=true
-      left-handed=false
+  services.displayManager.sddm = {
+    enable = true;
+    settings = {
+      Theme = {
+        CursorTheme = "BreezeX-RosePine-Linux";
+        CursorSize = 24;
+      };
+    };
+    wayland.compositorCommand = let
+      westonIni = pkgs.writeText "weston.ini" ''
+        [core]
+        cursor-theme=BreezeX-RosePine-Linux
+        cursor-size=24
 
-      [keyboard]
-      keymap_model=pc104
-      keymap_layout=latam
-      keymap_options=terminate:ctrl_alt_bksp
+        [shell]
+        cursor-theme=BreezeX-RosePine-Linux
+        cursor-size=24
 
-      [output]
-      name=DP-9
-      mode=off
+        [libinput]
+        enable-tap=true
+        left-handed=false
 
-      [output]
-      name=HDMI-A-2
-      mode=off
+        [keyboard]
+        keymap_model=pc104
+        keymap_layout=latam
+        keymap_options=terminate:ctrl_alt_bksp
 
-      [output]
-      name=DP-10
-      mode=preferred
-    '';
-  in "${pkgs.weston}/bin/weston --shell=kiosk -c ${westonIni}";
+        [output]
+        name=DP-9
+        mode=off
+
+        [output]
+        name=HDMI-A-2
+        mode=off
+
+        [output]
+        name=DP-10
+        mode=preferred
+      '';
+    in "${pkgs.weston}/bin/weston --renderer=pixman --shell=kiosk -c ${westonIni}";
+  };
+  systemd.services.display-manager.environment = {
+    XCURSOR_PATH = "/run/current-system/sw/share/icons";
+    XCURSOR_THEME = "BreezeX-RosePine-Linux";
+    XCURSOR_SIZE = "24";
+  };
   catppuccin.sddm.enable = false;
+
+  system.activationScripts.ryokuFingerprintFixes = {
+    text = ''
+      # 1. Declaratively configure lockscreen PAM service with fprintd module
+      for p in /home/jampyvi/.local/share/quickshell-lockscreen/assets/pam /home/jampyvi/.local/share/ryoku/qylock-next/lockscreen/assets/pam; do
+        if [ -d "$p" ]; then
+          cat <<'EOF' > "$p/ryoku-lock"
+#%PAM-1.0
+auth       sufficient ${pkgs.fprintd}/lib/security/pam_fprintd.so timeout=-1
+auth       required   ${pkgs.linux-pam}/lib/security/pam_deny.so
+account    required   ${pkgs.linux-pam}/lib/security/pam_unix.so
+password   required   ${pkgs.linux-pam}/lib/security/pam_deny.so
+session    required   ${pkgs.linux-pam}/lib/security/pam_unix.so
+EOF
+          chown jampyvi:users "$p/ryoku-lock"
+          chmod 0600 "$p/ryoku-lock"
+        fi
+      done
+
+      # 2. Patch SDDM theme Main.qml to allow empty-password fingerprint arming
+      ${pkgs.python3}/bin/python3 -c '
+old = """        if (passInput.text.length === 0) {
+            errText.text = ""
+            passInput.forceActiveFocus()
+            return
+        }"""
+new = """        // Touch / Fingerprint path: directly arm SDDM PAM on empty submission
+        if (passInput.text.length === 0) {
+            doLogin()
+            return
+        }"""
+for path in ["/var/lib/ryoku/sddm-theme/Main.qml", "/home/jampyvi/.local/share/qylock/themes/clockwork/orbital/Main.qml"]:
+    try:
+        with open(path) as f:
+            c = f.read()
+        if old in c:
+            with open(path, "w") as f:
+                f.write(c.replace(old, new))
+    except Exception:
+        pass
+'
+    '';
+  };
 
   workstation = {
     baseline = {
