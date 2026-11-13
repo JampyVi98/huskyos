@@ -14,7 +14,6 @@
   };
 in {
   nixpkgs.overlays = [
-    inputs.millennium.overlays.default
     (final: prev: {
       opencode =
         if prev.opencode.version == "2.2.5"
@@ -180,7 +179,6 @@ for path in ["/var/lib/ryoku/sddm-theme/Main.qml", "/home/jampyvi/.local/share/q
 
   programs.steam = {
     enable = true;
-    package = pkgs.millennium-steam;
   };
   programs.gamemode.enable = true;
   programs.coolercontrol.enable = true;
