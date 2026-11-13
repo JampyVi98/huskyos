@@ -15,6 +15,17 @@
 in {
   nixpkgs.overlays = [
     inputs.millennium.overlays.default
+    (final: prev: {
+      opencode =
+        if prev.opencode.version == "2.2.5"
+        then
+          prev.opencode.overrideAttrs (old: {
+            node_modules = old.node_modules.overrideAttrs (_: {
+              outputHash = "sha256-prx9dX7kUvs/E3zopkaPk5LXh3xJAy5sZeum/W8L7cA=";
+            });
+          })
+        else prev.opencode;
+    })
   ];
   imports = [
     ./hardware-configuration.nix
