@@ -22,8 +22,28 @@ in {
                            'if (!cursor_plane || device->cursors_are_broken || getenv("WESTON_NO_CURSOR_PLANES") || getenv("WLR_NO_HARDWARE_CURSORS")) {'
           substituteInPlace libweston/backend-drm/drm.c \
             --replace-fail 'if (!device->cursors_are_broken)' \
-                           'if (!device->cursors_are_broken && !getenv("WESTON_NO_CURSOR_PLANES") && !getenv("WLR_NO_HARDWARE_CURSORS"))'
+                           'if (!device->cursors_are_broken && !getenv("WESTON_NO_CURSOR_PLANES") && !getenv("WLR_NO_HARDWARE_CURSORS"))' \
+            --replace-fail 'cursor_plane =
+		drm_output_find_special_plane(device, output,
+					      WDRM_PLANE_TYPE_CURSOR);' \
+                           'if (getenv("WESTON_NO_CURSOR_PLANES") || getenv("WLR_NO_HARDWARE_CURSORS"))
+		cursor_plane = NULL;
+	else
+		cursor_plane = drm_output_find_special_plane(device, output, WDRM_PLANE_TYPE_CURSOR);'
         '';
+      });
+      kdePackages = prev.kdePackages.overrideScope (kfinal: kprev: {
+        sddm = prev.lib.makeOverridable (args:
+          let
+            res = kprev.sddm.override args;
+          in
+            res.overrideAttrs (old: {
+              buildCommand = builtins.replaceStrings
+                [ "--set SDDM_GREETER_DIR $out/bin" ]
+                [ "--set SDDM_GREETER_DIR $out/bin --set-default QT_QPA_PLATFORMTHEME generic --set-default XCURSOR_PATH /run/current-system/sw/share/icons --set-default XCURSOR_THEME BreezeX-RosePine-Linux --set-default XCURSOR_SIZE 24" ]
+                old.buildCommand;
+            })
+        ) { };
       });
       opencode =
         if prev.opencode.version == "2.2.5"
@@ -63,7 +83,7 @@ in {
     enable = true;
     settings = {
       General = {
-        GreeterEnvironment = "XCURSOR_PATH=/run/current-system/sw/share/icons,XCURSOR_THEME=BreezeX-RosePine-Linux,XCURSOR_SIZE=24,XDG_DATA_DIRS=/run/current-system/sw/share";
+        GreeterEnvironment = "QT_QPA_PLATFORMTHEME=generic,XCURSOR_PATH=/run/current-system/sw/share/icons,XCURSOR_THEME=BreezeX-RosePine-Linux,XCURSOR_SIZE=24,XDG_DATA_DIRS=/run/current-system/sw/share";
       };
       Theme = {
         CursorTheme = "BreezeX-RosePine-Linux";
@@ -104,6 +124,7 @@ in {
     in "env WESTON_NO_CURSOR_PLANES=1 WLR_NO_HARDWARE_CURSORS=1 ${pkgs.weston}/bin/weston --renderer=pixman --shell=kiosk -c ${westonIni}";
   };
   systemd.services.display-manager.environment = {
+    QT_QPA_PLATFORMTHEME = "generic";
     XDG_DATA_DIRS = "/run/current-system/sw/share";
     XCURSOR_PATH = "/run/current-system/sw/share/icons";
     XCURSOR_THEME = "BreezeX-RosePine-Linux";
@@ -189,9 +210,11 @@ Name=Default
 Comment=Default Cursor Theme
 Inherits=BreezeX-RosePine-Linux
 EOF
-      ln -sf /run/current-system/sw/share/icons/BreezeX-RosePine-Linux /var/lib/sddm/.icons/BreezeX-RosePine-Linux
-      ln -sf /run/current-system/sw/share/icons/BreezeX-RosePine-Linux /var/lib/sddm/.local/share/icons/BreezeX-RosePine-Linux
+      ln -sfn /run/current-system/sw/share/icons/BreezeX-RosePine-Linux/cursors /var/lib/sddm/.icons/default/cursors
+      ln -sfn /run/current-system/sw/share/icons/BreezeX-RosePine-Linux /var/lib/sddm/.icons/BreezeX-RosePine-Linux
+      ln -sfn /run/current-system/sw/share/icons/BreezeX-RosePine-Linux /var/lib/sddm/.local/share/icons/BreezeX-RosePine-Linux
       chown -R sddm:sddm /var/lib/sddm/.icons /var/lib/sddm/.local/share/icons 2>/dev/null || true
+      chmod -R a+rX /var/lib/sddm/.icons /var/lib/sddm/.local/share/icons 2>/dev/null || true
     '';
   };
 
