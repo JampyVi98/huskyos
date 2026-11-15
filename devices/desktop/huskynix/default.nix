@@ -15,6 +15,16 @@
 in {
   nixpkgs.overlays = [
     (final: prev: {
+      weston = prev.weston.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace libweston/backend-drm/state-propose.c \
+            --replace-fail 'if (!cursor_plane || device->cursors_are_broken) {' \
+                           'if (!cursor_plane || device->cursors_are_broken || getenv("WESTON_NO_CURSOR_PLANES") || getenv("WLR_NO_HARDWARE_CURSORS")) {'
+          substituteInPlace libweston/backend-drm/drm.c \
+            --replace-fail 'if (!device->cursors_are_broken)' \
+                           'if (!device->cursors_are_broken && !getenv("WESTON_NO_CURSOR_PLANES") && !getenv("WLR_NO_HARDWARE_CURSORS"))'
+        '';
+      });
       opencode =
         if prev.opencode.version == "2.2.5"
         then
@@ -52,6 +62,9 @@ in {
   services.displayManager.sddm = {
     enable = true;
     settings = {
+      General = {
+        GreeterEnvironment = "XCURSOR_PATH=/run/current-system/sw/share/icons,XCURSOR_THEME=BreezeX-RosePine-Linux,XCURSOR_SIZE=24,XDG_DATA_DIRS=/run/current-system/sw/share";
+      };
       Theme = {
         CursorTheme = "BreezeX-RosePine-Linux";
         CursorSize = 24;
@@ -88,9 +101,10 @@ in {
         name=DP-10
         mode=preferred
       '';
-    in "${pkgs.weston}/bin/weston --renderer=pixman --shell=kiosk -c ${westonIni}";
+    in "env WESTON_NO_CURSOR_PLANES=1 WLR_NO_HARDWARE_CURSORS=1 ${pkgs.weston}/bin/weston --renderer=pixman --shell=kiosk -c ${westonIni}";
   };
   systemd.services.display-manager.environment = {
+    XDG_DATA_DIRS = "/run/current-system/sw/share";
     XCURSOR_PATH = "/run/current-system/sw/share/icons";
     XCURSOR_THEME = "BreezeX-RosePine-Linux";
     XCURSOR_SIZE = "24";
@@ -115,28 +129,69 @@ EOF
         fi
       done
 
-      # 2. Patch SDDM theme Main.qml to allow empty-password fingerprint arming
+      # 2. Patch SDDM theme Main.qml to allow empty-password fingerprint arming & fix Wayland cursor hover
       ${pkgs.python3}/bin/python3 -c '
-old = """        if (passInput.text.length === 0) {
+import os
+
+old_login = """        if (passInput.text.length === 0) {
             errText.text = ""
             passInput.forceActiveFocus()
             return
         }"""
-new = """        // Touch / Fingerprint path: directly arm SDDM PAM on empty submission
+new_login = """        // Touch / Fingerprint path: directly arm SDDM PAM on empty submission
         if (passInput.text.length === 0) {
             doLogin()
             return
         }"""
+
+old_cursor = """    // Wayland Cursor Fix
+    MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.ArrowCursor
+        z: -1
+    }"""
+new_cursor = """    // Wayland Cursor Fix (enabled hover & non-blocking)
+    MouseArea {
+        anchors.fill: parent
+        hoverEnabled: true
+        acceptedButtons: Qt.NoButton
+        cursorShape: Qt.ArrowCursor
+    }"""
+
 for path in ["/var/lib/ryoku/sddm-theme/Main.qml", "/home/jampyvi/.local/share/qylock/themes/clockwork/orbital/Main.qml"]:
     try:
-        with open(path) as f:
+        if not os.path.exists(path):
+            continue
+        mode = os.stat(path).st_mode
+        os.chmod(path, 0o644)
+        with open(path, "r") as f:
             c = f.read()
-        if old in c:
+        changed = False
+        if old_login in c:
+            c = c.replace(old_login, new_login)
+            changed = True
+        if old_cursor in c:
+            c = c.replace(old_cursor, new_cursor)
+            changed = True
+        if changed:
             with open(path, "w") as f:
-                f.write(c.replace(old, new))
+                f.write(c)
+        os.chmod(path, mode)
     except Exception:
         pass
 '
+
+      # 3. Provision SDDM home icon fallbacks
+      mkdir -p /var/lib/sddm/.icons/default /var/lib/sddm/.local/share/icons
+      cat <<'EOF' > /var/lib/sddm/.icons/default/index.theme
+[Icon Theme]
+Name=Default
+Comment=Default Cursor Theme
+Inherits=BreezeX-RosePine-Linux
+EOF
+      ln -sf /run/current-system/sw/share/icons/BreezeX-RosePine-Linux /var/lib/sddm/.icons/BreezeX-RosePine-Linux
+      ln -sf /run/current-system/sw/share/icons/BreezeX-RosePine-Linux /var/lib/sddm/.local/share/icons/BreezeX-RosePine-Linux
+      chown -R sddm:sddm /var/lib/sddm/.icons /var/lib/sddm/.local/share/icons 2>/dev/null || true
     '';
   };
 
