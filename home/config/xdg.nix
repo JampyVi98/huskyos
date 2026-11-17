@@ -1,17 +1,10 @@
 {
-  hostName,
   lib,
   ...
-}: let
-  niriConfig =
-    if hostName == "prometheus"
-    then ../../config/niri/config.laptop.kdl
-    else ../../config/niri/config.desktop.kdl;
-in {
-  xdg.configFile = {
-    "niri/config.kdl".source = niriConfig;
-  };
-
+}: {
+  # ~/.config/niri/config.kdl is owned by Ryoku: ryoku materialize rewrites it
+  # on every activation, and niri reads the per-machine overrides from
+  # ~/.config/niri/user.kdl (seeded once, never touched by Ryoku).
   xdg.mimeApps = {
     enable = true;
     defaultApplications = {

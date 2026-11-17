@@ -1,5 +1,4 @@
 {
-  config,
   pkgs,
   lib,
   ...
@@ -23,10 +22,12 @@
       General.theme = "catppuccin-mocha-sapphire";
     };
 
+    # qt6ct/qt6ct.conf is owned by Ryoku (materialize rewrites it on every
+    # activation), so only the qt5ct override stays with Home Manager.
     "qt5ct/qt5ct.conf".text = lib.generators.toINI {} {
       Appearance = {
         custom_palette = false;
-        icon_theme = config.gtk.iconTheme.name;
+        icon_theme = "ryoku-folders";
         standard_dialogs = "xdgdesktopportal";
         style = "kvantum-dark";
       };
@@ -34,20 +35,6 @@
       Fonts = {
         fixed = ''"GeistMono Nerd Font,12,-1,5,50,0,0,0,0,0,Regular"'';
         general = ''"Geist,12,-1,5,50,0,0,0,0,0"'';
-      };
-    };
-
-    "qt6ct/qt6ct.conf".text = lib.generators.toINI {} {
-      Appearance = {
-        custom_palette = false;
-        icon_theme = config.gtk.iconTheme.name;
-        standard_dialogs = "xdgdesktopportal";
-        style = "kvantum-dark";
-      };
-
-      Fonts = {
-        fixed = ''"GeistMono Nerd Font,12,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,Regular"'';
-        general = ''"Geist,12,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,Regular"'';
       };
     };
   };

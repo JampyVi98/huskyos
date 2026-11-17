@@ -2,6 +2,9 @@
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
+    # Ryoku's ryoport writes host aliases to config.d/, which the old manual
+    # Include kept alive; Home Manager owns ~/.ssh/config, so declare it here.
+    includes = ["config.d/*"];
     settings = {
       "github.com" = {
         # forwardAgent = false;

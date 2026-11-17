@@ -1,43 +1,14 @@
 {
-  config,
-  pkgs,
   ...
 }: {
-  gtk = {
-    enable = true;
-    theme = {
-      name = "catppuccin-mocha-sapphire-standard";
-      package = pkgs.catppuccin-gtk.override {
-        accents = ["sapphire"];
-        size = "standard";
-        variant = "mocha";
-      };
-    };
-
-    gtk2 = {
-      extraConfig = "gtk-application-prefer-dark-theme = true";
-      configLocation = "${config.xdg.configHome}/gtk-2.0/gtkrc";
-    };
-
-    gtk3.extraConfig = {
-      "gtk-application-prefer-dark-theme" = true;
-    };
-
-    gtk4 = {
-      theme = null;
-      extraConfig = {
-        "gtk-application-prefer-dark-theme" = true;
-      };
-    };
-  };
-
+  # GTK settings are owned by Ryoku: ryoku materialize rewrites
+  # ~/.config/gtk-3.0/settings.ini and gtk-4.0/settings.ini on every
+  # activation, and the Ryoku shell rewrites them again on palette changes.
+  # Home Manager's gtk module always writes those two files, so it is left
+  # disabled here; the Ryoku session provides theme, icons, cursor and font.
   dconf.settings = {
     "org/gnome/desktop/interface" = {
       color-scheme = "prefer-dark";
     };
-  };
-
-  home.sessionVariables = {
-    GTK_THEME = "catppuccin-mocha-sapphire-standard";
   };
 }

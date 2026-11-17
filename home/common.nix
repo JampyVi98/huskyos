@@ -1,5 +1,4 @@
 {
-  lib,
   pkgs,
   ...
 }: {
@@ -62,14 +61,9 @@
   programs.home-manager.enable = true;
   programs.fuzzel.enable = true;
 
-  programs.btop = {
-    enable = true;
-    settings = {
-      color_theme = lib.mkForce "noctalia";
-      theme_background = true;
-      truecolor = true;
-    };
-  };
+  # btop is owned by Ryoku: ryoku materialize rewrites ~/.config/btop/btop.conf
+  # on every activation, so Home Manager cannot own that file. btop itself is
+  # installed system-wide by the Ryoku module.
 
   services.gnome-keyring = {
     enable = true;

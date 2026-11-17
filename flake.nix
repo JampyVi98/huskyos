@@ -90,6 +90,11 @@
               useGlobalPkgs = true;
               useUserPackages = true;
               backupFileExtension = "backup";
+              # A stale *.backup must never wedge activation. Ryoku's
+              # materialize step rewrites shipped configs under ~/.config on
+              # every activation, so a foreign file can reappear where Home
+              # Manager had linked its own.
+              overwriteBackup = true;
               extraSpecialArgs = {inherit inputs;};
               sharedModules = [
                 (
