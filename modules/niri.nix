@@ -6,6 +6,21 @@
   ...
 }: let
   cfg = config.workstation.niri;
+
+  # SDDM lists every .desktop under the directory it is pointed at. Ryoku
+  # registers its three session wrappers and the compositor modules register
+  # Niri and Hyprland, so the greeter offers five entries for one desktop.
+  # Point SDDM at a directory that only carries the Ryoku Niri session, which
+  # is the one that materializes the desktop config before starting niri.
+  ryokuNiriSession = lib.findFirst
+    (p: lib.elem "ryoku-niri" (p.providedSessions or [ ]))
+    (throw "workstation.niri: services.displayManager.sessionPackages has no package providing the ryoku-niri session")
+    config.services.displayManager.sessionPackages;
+
+  sddmSessionDir = pkgs.runCommandLocal "sddm-ryoku-niri-sessions" { } ''
+    mkdir -p "$out/share/wayland-sessions"
+    ln -s ${ryokuNiriSession}/share/wayland-sessions/*.desktop "$out/share/wayland-sessions/"
+  '';
 in {
   imports = [
     inputs.noctalia-greeter.nixosModules.default
@@ -51,9 +66,12 @@ in {
           Theme = {
             CursorTheme = "BreezeX-RosePine-Linux";
           };
+          Wayland = {
+            SessionDir = "${sddmSessionDir}/share/wayland-sessions";
+          };
         };
       };
-      defaultSession = "niri";
+      defaultSession = "ryoku-niri";
     };
 
     services.displayManager.noctalia-greeter = {
