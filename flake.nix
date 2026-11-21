@@ -118,6 +118,7 @@
           ./home/common.nix
           ./home/shell/zsh
           ./home/niri.nix
+          ./home/services/prowl.nix
           catppuccin.homeModules.catppuccin
         ];
       };
