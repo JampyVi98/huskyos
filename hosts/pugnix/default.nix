@@ -4,22 +4,19 @@
   ...
 }: {
   imports = [
-    # Baseline server config
-    ../../../modules/baseline.server.nix
-    ../../../modules/ssh.nix
-    ../../../modules/pihole.nix
+    ../../modules/nixos/server
+    ../../modules/nixos/services
   ];
 
   networking.hostName = "PugNix";
 
-  # Enable baseline server config
-  server.baseline.enable = true;
-
-  # Enable Pi-hole DNS ad-blocker via Docker
-  server.services.pihole.enable = true;
-
-  # Enable SSH
-  workstation.ssh.enable = true;
+  husky = {
+    server.enable = true;
+    services = {
+      pihole.enable = true; # DNS ad-blocker in Docker
+      ssh.enable = true;
+    };
+  };
 
   # Enable password login for OpenSSH (initially convenient for headless setup)
   services.openssh.settings.PasswordAuthentication = lib.mkForce true;

@@ -5,7 +5,7 @@
   inputs,
   ...
 }: let
-  cfg = config.workstation.ryoku;
+  cfg = config.husky.desktop.ryoku;
 
   # SDDM lists every .desktop under the directory it is pointed at. Ryoku
   # registers its three session wrappers and the compositor modules register
@@ -15,7 +15,7 @@
   ryokuNiriSession =
     lib.findFirst
     (p: lib.elem "ryoku-niri" (p.providedSessions or []))
-    (throw "workstation.ryoku: services.displayManager.sessionPackages has no package providing the ryoku-niri session")
+    (throw "husky.desktop.ryoku: services.displayManager.sessionPackages has no package providing the ryoku-niri session")
     config.services.displayManager.sessionPackages;
 
   sddmSessionDir = pkgs.runCommandLocal "sddm-ryoku-niri-sessions" {} ''
@@ -27,7 +27,7 @@ in {
     inputs.ryoku.nixosModules.default
   ];
 
-  options.workstation.ryoku = {
+  options.husky.desktop.ryoku = {
     enable = lib.mkEnableOption "Ryoku desktop environment";
   };
 
@@ -43,6 +43,11 @@ in {
       browser = null;
       shell = "zsh";
     };
+
+    # A stale *.backup must never wedge activation. Ryoku's materialize step
+    # rewrites shipped configs under ~/.config on every activation, so a
+    # foreign file can reappear where Home Manager had linked its own.
+    home-manager.overwriteBackup = true;
 
     qt.enable = true;
 

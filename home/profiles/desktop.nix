@@ -1,8 +1,14 @@
-_: {
+# Home profile for the Ryoku desktop (huskynix).
+{inputs, ...}: {
   imports = [
-    ./config
-    ./editors/vscode
-    ./editors/antigravity
+    inputs.catppuccin.homeModules.catppuccin
+    ../desktop
+    ../editors/antigravity
+    ../editors/micro.nix
+    ../editors/vscode
+    ../programs
+    ../services/prowl.nix
+    ../shell/zsh
   ];
   catppuccin = {
     enable = true;

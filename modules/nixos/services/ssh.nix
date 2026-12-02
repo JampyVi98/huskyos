@@ -3,9 +3,9 @@
   lib,
   ...
 }: let
-  cfg = config.workstation.ssh;
+  cfg = config.husky.services.ssh;
 in {
-  options.workstation.ssh.enable = lib.mkEnableOption "Default SSH configuration";
+  options.husky.services.ssh.enable = lib.mkEnableOption "Default SSH configuration";
   config = lib.mkIf cfg.enable {
     services.openssh = {
       enable = true;

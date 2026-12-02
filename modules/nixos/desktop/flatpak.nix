@@ -3,9 +3,9 @@
   lib,
   ...
 }: let
-  cfg = config.workstation.flatpak;
+  cfg = config.husky.desktop.flatpak;
 in {
-  options.workstation.flatpak = {
+  options.husky.desktop.flatpak = {
     enable = lib.mkEnableOption "Flatpak configuration";
 
     remotes = lib.mkOption {

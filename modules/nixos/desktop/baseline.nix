@@ -1,13 +1,12 @@
-# Note that baseline packages are now in ./packages.nix, and nested into the workstation.baseline module
 {
   config,
   lib,
   pkgs,
   ...
 }: let
-  cfg = config.workstation.baseline;
+  cfg = config.husky.desktop;
 in {
-  options.workstation.baseline.enable = lib.mkEnableOption "Baseline workstation configuration";
+  options.husky.desktop.enable = lib.mkEnableOption "desktop workstation baseline";
 
   config = lib.mkIf cfg.enable {
     nix.settings = {

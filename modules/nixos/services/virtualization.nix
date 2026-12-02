@@ -3,9 +3,9 @@
   lib,
   ...
 }: let
-  cfg = config.workstation.virtualization;
+  cfg = config.husky.services.virtualization;
 in {
-  options.workstation.virtualization.enable = lib.mkEnableOption "Enable virtualization support for libvirt qemu/kvm";
+  options.husky.services.virtualization.enable = lib.mkEnableOption "Enable virtualization support for libvirt qemu/kvm";
 
   config = lib.mkIf cfg.enable {
     programs.virt-manager.enable = true;

@@ -3,9 +3,9 @@
   lib,
   ...
 }: let
-  cfg = config.mount;
+  cfg = config.husky.mounts;
 in {
-  options.mount = {
+  options.husky.mounts = {
     games.enable = lib.mkEnableOption "Local mount for storing video game files";
     media.enable = lib.mkEnableOption "Local media mount for Jellyfin, Kavita, Immich, and Navidrome";
   };

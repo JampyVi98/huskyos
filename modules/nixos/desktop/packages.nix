@@ -5,7 +5,7 @@
   inputs,
   ...
 }: let
-  cfg = config.workstation.baseline.packages;
+  cfg = config.husky.desktop.packages;
   toolsPackages = with pkgs; [
     inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
     alejandra
@@ -130,7 +130,7 @@
     wireshark
   ];
 in {
-  options.workstation.baseline.packages = {
+  options.husky.desktop.packages = {
     tools = lib.mkEnableOption "CLI tools and utilities";
     dev = lib.mkEnableOption "Development tools";
     apps = lib.mkEnableOption "Desktop applications";

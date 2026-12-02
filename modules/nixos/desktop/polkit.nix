@@ -4,10 +4,8 @@
   pkgs,
   ...
 }: let
-  cfg = config.workstation.polkit;
+  cfg = config.husky.desktop;
 in {
-  options.workstation.polkit.enable = lib.mkEnableOption "Enable polkit";
-
   config = lib.mkIf cfg.enable {
     environment.systemPackages = with pkgs; [
       polkit_gnome

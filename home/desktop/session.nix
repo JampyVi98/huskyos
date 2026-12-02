@@ -2,10 +2,6 @@
   pkgs,
   ...
 }: {
-  imports = [
-    ./editors/micro.nix
-    ./programs
-  ];
 
   home = {
     username = "jampyvi";

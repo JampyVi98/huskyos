@@ -5,9 +5,9 @@
   inputs,
   ...
 }: let
-  cfg = config.server.baseline;
+  cfg = config.husky.server;
 in {
-  options.server.baseline.enable = lib.mkEnableOption "Baseline server configuration";
+  options.husky.server.enable = lib.mkEnableOption "headless server baseline";
 
   config = lib.mkIf cfg.enable {
     nix.settings.experimental-features = [

@@ -3,9 +3,9 @@
   lib,
   ...
 }: let
-  cfg = config.server.services.pihole;
+  cfg = config.husky.services.pihole;
 in {
-  options.server.services.pihole = {
+  options.husky.services.pihole = {
     enable = lib.mkEnableOption "Pi-hole DNS server via Docker container";
 
     port = lib.mkOption {
