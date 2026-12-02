@@ -26,7 +26,7 @@
           echo -e "\n\e[32m✔ ¡Instalado!\e[0m"
           echo -e "\e[33m[!] ATENCIÓN:\e[0m Para que esta app sobreviva a un formateo futuro, pégala en tu config de Nix."
           echo -e "Ya he copiado el texto al portapapeles: \e[1m$formatted\e[0m"
-          echo "Pégalo en: devices/desktop/huskynix/default.nix bajo workstation.flatpak.packages"
+          echo "Pégalo en: hosts/huskynix/default.nix bajo husky.desktop.flatpak.packages"
       else
           echo "Canceled."
       fi

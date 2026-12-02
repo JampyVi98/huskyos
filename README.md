@@ -1,6 +1,8 @@
-# ❄️ Nixtalia Niri
+# ❄️ HuskyOS
 
-_A declarative, reproducible, and multi-architecture NixOS configuration ecosystem._
+_NixOS + Home Manager flake for a [Ryoku](https://github.com/aethctl/Ryoku-on-NixOS) desktop and a Raspberry Pi homelab._
+
+[![check](https://github.com/JampyVi98/huskyos/actions/workflows/check.yml/badge.svg)](https://github.com/JampyVi98/huskyos/actions/workflows/check.yml)
 
 [English](#english) | [Español](#español)
 
@@ -8,120 +10,126 @@ _A declarative, reproducible, and multi-architecture NixOS configuration ecosyst
 
 ## English
 
-Welcome to **Nixtalia Niri**, a centralized, modular NixOS ecosystem managed with **Nix Flakes** and **Home Manager**. This repository coordinates workstations and servers across different hardware architectures (`x86_64-linux` and `aarch64-linux`).
+### 🖥️ Hosts
 
-### 🖥️ Managed Hosts
-
-| Host | Type | Architecture | Base Channel | Documentation |
+| Host | Role | Architecture | Channel | Guide |
 | :--- | :--- | :--- | :--- | :--- |
-| **[HuskyNix](devices/desktop/huskynix/README.md)** | Desktop Workstation | `x86_64-linux` | `nixos-unstable` | [Read Guide](devices/desktop/huskynix/README.md) |
-| **[PugNix](devices/server/pugnix/README.md)** | Headless Homelab Server | `aarch64-linux` | `nixos-26.05` (Stable) | [Read Guide](devices/server/pugnix/README.md) |
+| **huskynix** | Desktop workstation (Ryoku on niri) | `x86_64-linux` | `nixos-unstable` | [hosts/huskynix](hosts/huskynix/README.md) |
+| **pugnix** | Headless Raspberry Pi (Pi-hole, Hermes agent) | `aarch64-linux` | `nixos-26.05` | [hosts/pugnix](hosts/pugnix/README.md) |
 
----
+### 🌟 Highlights
 
-### 🌟 Ecosystem Highlights
+- **Desktop:** [Ryoku](https://github.com/aethctl/Ryoku-on-NixOS) owns the session (shell, theming, palette, niri config). The repo only adds what Ryoku leaves open: the SDDM greeter fixes, Home Manager overrides through the `user.*` include files Ryoku never rewrites, and the apps.
+- **Secure Boot:** [Lanzaboote](https://github.com/nix-community/lanzaboote) with keys managed by `sbctl`.
+- **One builder for every host:** `hosts/default.nix` names each `nixosConfiguration` after its hostname, so `nh os switch` and Ryoku's updater always find the right host.
+- **Checked on every push:** alejandra, deadnix and statix run as pre-commit hooks and in CI, and every host is evaluated on its own architecture.
 
-- **Window Management & Aesthetics:** [Niri](https://github.com/YaLTeR/niri) scrollable tiling Wayland compositor paired with [Noctalia Shell](https://github.com/noctalia-dev/noctalia) and native **Catppuccin Mocha Mauve** theming across desktop and terminal tools.
-- **Hardware Security:** Full UEFI Secure Boot support on the desktop via [Lanzaboote](https://github.com/nix-community/lanzaboote) with TPM2 integration.
-- **Multi-Device Deployment:** Managed via `nh` (Nix Helper) with cross-compilation support and network-targeted closures.
-- **Autonomous AI Ops:** Declarative integration of [Hermes Agent](https://github.com/NousResearch/hermes-agent) on server infrastructure with homelab diagnostic skills.
-- **Developer Stack:** Fast Node Manager (`fnm`), Node.js 24, Python 3.12 (pip/virtualenv/uv/wheel), Docker, and Pi Coding Agent.
-
----
-
-### 📁 Repository Structure
+### 📁 Layout
 
 ```text
 .
-├── config/                 # Raw window manager and terminal configs (Niri, Ghostty, Starship)
-├── devices/                # Host-specific hardware profiles and configurations
-│   ├── desktop/huskynix/   # Primary desktop workstation profile & README
-│   └── server/pugnix/      # Raspberry Pi headless server profile & README
-├── home/                   # Home Manager modules and user environments
-│   ├── config/             # XDG, GTK, QT and cursor settings
-│   ├── editors/            # Editor configs (Antigravity IDE, Micro)
-│   ├── programs/           # Declarative CLI and GUI applications (Hermes, Pi, etc.)
-│   └── shell/              # Shell configuration (Zsh, plugins, fnm, yazi)
-├── modules/                # Reusable NixOS system modules (audio, baseline, nvidia, amd, etc.)
-└── flake.nix               # Flake entrypoint and system definitions
+├── flake.nix              # inputs only; outputs come from flake/ and hosts/ (flake-parts)
+├── flake/
+│   ├── pkgs/              # own packages: .#<name> and pkgs.husky.<name>
+│   ├── git-hooks.nix      # pre-commit: alejandra, deadnix, statix
+│   └── shell.nix          # dev shell (direnv) and `nix fmt`
+├── hosts/
+│   ├── default.nix        # mkHost: host + core + Home Manager profile
+│   ├── huskynix/          # desktop: hardware, toggles, README
+│   └── pugnix/            # Raspberry Pi: toggles, README
+├── modules/nixos/
+│   ├── core/              # every host: nix + nh, locale, user, networking, zram
+│   ├── desktop/           # husky.desktop.*: baseline, boot, Ryoku, greeter, gaming, packages
+│   ├── hardware/          # imported per host: amd, nvidia, fingerprint, mounts
+│   ├── server/            # husky.server.*: headless baseline
+│   └── services/          # husky.services.*: ssh, virtualization, pihole
+└── home/
+    ├── profiles/          # desktop.nix, server.nix: what each host's user imports
+    ├── desktop/           # session, xdg, qt, gtk, cursor
+    ├── editors/ programs/ services/ shell/
 ```
 
----
+**Adding things:** a setting every machine needs goes in `modules/nixos/core`. Anything else goes in a module behind a `husky.*` option, and the host turns it on. Hardware modules have no option; a host imports the ones it has.
 
-### ⚡ Common Commands & Aliases
+### ⚡ Commands
 
-| Alias / Command | Description |
+| Alias / command | What it does |
 | :--- | :--- |
-| `nos` | Rebuild and switch local workstation (`nh os switch ~/nixos -H huskynix`) |
-| `npu` | Update flake lock and rebuild local workstation (`nh os switch ~/nixos -H huskynix --update`) |
-| `nrp` | Deploy configuration remotely to Raspberry Pi (`nh os switch ~/nixos -H pugnix --target-host ...`) |
-| `nix build .#pugnix-image` | Cross-compile bootable SD card image for Raspberry Pi |
-| `cleanup` | Delete old Nix generations and garbage collect store (`nix-collect-garbage`) |
-
----
+| `nos` | `nh os switch`: rebuild and switch this machine |
+| `npu` | `nh os switch --update`: update `flake.lock`, then rebuild |
+| `nrp` | Rebuild and deploy `pugnix` over SSH |
+| `cleanup` | `nh clean all --keep-since 3d` (a weekly `nh clean` timer runs anyway) |
+| `nix build .#pugnix-image` | Build the Pi's SD card image (binfmt emulation on huskynix) |
+| `nix develop` / `direnv allow` | Dev shell; installs the pre-commit hooks |
+| `nix fmt` | Format the tree with alejandra |
 
 ### 🙏 Acknowledgements
 
-- [raexera/yuki](https://github.com/raexera/yuki)
+- [raexera/yuki](https://github.com/raexera/yuki): flake-parts layout, `flake/`, `hosts/`, dev tooling
+- [nuclear-gumbo/nixos](https://github.com/nuclear-gumbo/nixos): opt-in modules toggled per host
 - [epic9491/nixos](https://github.com/epic9491/nixos)
+- [aethctl/Ryoku-on-NixOS](https://github.com/aethctl/Ryoku-on-NixOS)
 
 ---
 
 ## Español
 
-Bienvenido a **Nixtalia Niri**, un ecosistema modular y declarativo de NixOS administrado mediante **Nix Flakes** y **Home Manager**. Este repositorio coordina estaciones de trabajo y servidores a través de múltiples arquitecturas (`x86_64-linux` y `aarch64-linux`).
+### 🖥️ Equipos
 
-### 🖥️ Equipos Administrados
-
-| Host | Tipo | Arquitectura | Canal Base | Documentación |
+| Host | Rol | Arquitectura | Canal | Guía |
 | :--- | :--- | :--- | :--- | :--- |
-| **[HuskyNix](devices/desktop/huskynix/README.md)** | PC de Escritorio | `x86_64-linux` | `nixos-unstable` | [Ver Guía](devices/desktop/huskynix/README.md) |
-| **[PugNix](devices/server/pugnix/README.md)** | Servidor Homelab Headless | `aarch64-linux` | `nixos-26.05` (Estable) | [Ver Guía](devices/server/pugnix/README.md) |
+| **huskynix** | PC de escritorio (Ryoku sobre niri) | `x86_64-linux` | `nixos-unstable` | [hosts/huskynix](hosts/huskynix/README.md) |
+| **pugnix** | Raspberry Pi sin pantalla (Pi-hole, agente Hermes) | `aarch64-linux` | `nixos-26.05` | [hosts/pugnix](hosts/pugnix/README.md) |
 
----
+### 🌟 Lo destacado
 
-### 🌟 Aspectos Destacados del Ecosistema
+- **Escritorio:** [Ryoku](https://github.com/aethctl/Ryoku-on-NixOS) maneja la sesión (shell, temas, paleta, config de niri). El repo solo añade lo que Ryoku deja abierto: los arreglos del greeter SDDM, los overrides de Home Manager a través de los archivos `user.*` que Ryoku nunca reescribe, y las aplicaciones.
+- **Secure Boot:** [Lanzaboote](https://github.com/nix-community/lanzaboote) con llaves gestionadas por `sbctl`.
+- **Un solo constructor para todos los hosts:** `hosts/default.nix` nombra cada `nixosConfiguration` igual que su hostname, así `nh os switch` y el actualizador de Ryoku siempre encuentran el host correcto.
+- **Revisado en cada push:** alejandra, deadnix y statix corren como hooks de pre-commit y en CI, y cada host se evalúa en su propia arquitectura.
 
-- **Entorno Visual y Ventanas:** Compositor Wayland de mosaico desplazable [Niri](https://github.com/YaLTeR/niri) junto a [Noctalia Shell](https://github.com/noctalia-dev/noctalia) y paleta **Catppuccin Mocha Mauve** integrada de forma nativa.
-- **Seguridad Criptográfica:** UEFI Secure Boot habilitado en el equipo principal mediante [Lanzaboote](https://github.com/nix-community/lanzaboote) con soporte TPM2.
-- **Despliegues Multi-Dispositivo:** Gestión ágil con `nh` (Nix Helper) con soporte de compilación cruzada y despliegues remotos por red.
-- **Operaciones Autónomas con IA:** Integración declarativa oficial de [Hermes Agent](https://github.com/NousResearch/hermes-agent) en el servidor con habilidades de diagnóstico homelab.
-- **Stack de Desarrollo:** Fast Node Manager (`fnm`), Node.js 24, Python 3.12 (pip/virtualenv/uv/wheel), Docker y Pi Coding Agent.
-
----
-
-### 📁 Estructura del Repositorio
+### 📁 Estructura
 
 ```text
 .
-├── config/                 # Configuraciones de compositor y terminal (Niri, Ghostty, Starship)
-├── devices/                # Perfiles de hardware por equipo
-│   ├── desktop/huskynix/   # Perfil y README del equipo principal
-│   └── server/pugnix/      # Perfil y README del servidor Raspberry Pi
-├── home/                   # Módulos de Home Manager y entorno de usuario
-│   ├── config/             # Parámetros XDG, GTK, QT y cursores
-│   ├── editors/            # Editores de código (Antigravity IDE, Micro)
-│   ├── programs/           # Aplicaciones CLI y GUI (Hermes, Pi, etc.)
-│   └── shell/              # Shell (Zsh, plugins, fnm, yazi)
-├── modules/                # Módulos de sistema reutilizables (audio, baseline, nvidia, amd, etc.)
-└── flake.nix               # Punto de entrada del Flake y definición de sistemas
+├── flake.nix              # solo inputs; los outputs vienen de flake/ y hosts/ (flake-parts)
+├── flake/
+│   ├── pkgs/              # paquetes propios: .#<nombre> y pkgs.husky.<nombre>
+│   ├── git-hooks.nix      # pre-commit: alejandra, deadnix, statix
+│   └── shell.nix          # dev shell (direnv) y `nix fmt`
+├── hosts/
+│   ├── default.nix        # mkHost: host + core + perfil de Home Manager
+│   ├── huskynix/          # escritorio: hardware, opciones, README
+│   └── pugnix/            # Raspberry Pi: opciones, README
+├── modules/nixos/
+│   ├── core/              # todos los hosts: nix + nh, idioma, usuario, red, zram
+│   ├── desktop/           # husky.desktop.*: base, arranque, Ryoku, greeter, juegos, paquetes
+│   ├── hardware/          # se importan por host: amd, nvidia, huella, montajes
+│   ├── server/            # husky.server.*: base para servidor
+│   └── services/          # husky.services.*: ssh, virtualización, pihole
+└── home/
+    ├── profiles/          # desktop.nix, server.nix: lo que importa el usuario de cada host
+    ├── desktop/           # sesión, xdg, qt, gtk, cursor
+    ├── editors/ programs/ services/ shell/
 ```
 
----
+**Cómo añadir cosas:** lo que todas las máquinas necesitan va en `modules/nixos/core`. Todo lo demás va en un módulo detrás de una opción `husky.*`, y el host la activa. Los módulos de hardware no tienen opción: cada host importa los que tiene.
 
-### ⚡ Comandos y Alias Frecuentes
+### ⚡ Comandos
 
-| Alias / Comando | Descripción |
+| Alias / comando | Qué hace |
 | :--- | :--- |
-| `nos` | Reconstruir y aplicar cambios en el equipo local (`nh os switch ~/nixos -H huskynix`) |
-| `npu` | Actualizar flake lock y reconstruir el equipo local (`nh os switch ~/nixos -H huskynix --update`) |
-| `nrp` | Desplegar configuración remotamente al Raspberry Pi (`nh os switch ~/nixos -H pugnix --target-host ...`) |
-| `nix build .#pugnix-image` | Compilar la imagen de arranque para tarjeta SD del Raspberry Pi |
-| `cleanup` | Limpiar generaciones antiguas y liberar espacio en Nix store |
+| `nos` | `nh os switch`: reconstruye y aplica en esta máquina |
+| `npu` | `nh os switch --update`: actualiza `flake.lock` y reconstruye |
+| `nrp` | Reconstruye y despliega `pugnix` por SSH |
+| `cleanup` | `nh clean all --keep-since 3d` (igual corre un timer semanal de `nh clean`) |
+| `nix build .#pugnix-image` | Genera la imagen SD de la Pi (emulación binfmt en huskynix) |
+| `nix develop` / `direnv allow` | Dev shell; instala los hooks de pre-commit |
+| `nix fmt` | Formatea el árbol con alejandra |
 
----
+### 🙏 Agradecimientos
 
-### 🙏 Créditos y Referencias
-
-- [raexera/yuki](https://github.com/raexera/yuki)
+- [raexera/yuki](https://github.com/raexera/yuki): estructura con flake-parts, `flake/`, `hosts/`, herramientas de desarrollo
+- [nuclear-gumbo/nixos](https://github.com/nuclear-gumbo/nixos): módulos opcionales activados por host
 - [epic9491/nixos](https://github.com/epic9491/nixos)
+- [aethctl/Ryoku-on-NixOS](https://github.com/aethctl/Ryoku-on-NixOS)

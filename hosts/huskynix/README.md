@@ -1,4 +1,4 @@
-# 🐺 HuskyNix — Desktop Workstation
+# 🐺 huskynix: desktop workstation
 
 [English](#english) | [Español](#español)
 
@@ -6,162 +6,98 @@
 
 ## English
 
-**HuskyNix** is the primary high-performance workstation configuration for this ecosystem. Built on `nixpkgs-unstable`, it provides a modern Wayland workflow, custom aesthetics, dual-GPU acceleration, and hardware-level security.
+### ⚙️ Stack
 
-### ⚙️ System Specifications & Stack
+- **Architecture:** `x86_64-linux` on `nixos-unstable`.
+- **Desktop:** [Ryoku](https://github.com/aethctl/Ryoku-on-NixOS) on the niri compositor (`ryoku-niri` session), started from SDDM with the Ryoku theme. Ryoku writes its own configs under `~/.config` on every activation; Home Manager only owns the files Ryoku leaves alone (`kitty/user.conf`, ghostty's `config`, qt5ct, ...).
+- **Greeter:** SDDM on a weston kiosk with a software cursor, plus fingerprint login. See [`modules/nixos/desktop/greeter`](../../modules/nixos/desktop/greeter/default.nix) for why each fix exists. Which monitors light up at login is set by `husky.desktop.greeter.outputs` in this host.
+- **GPU:** AMD iGPU + NVIDIA dGPU with PRIME offload (`PCI:22:0:0` / `PCI:1:0:0`).
+- **Boot:** UEFI Secure Boot through [Lanzaboote](https://github.com/nix-community/lanzaboote) (`sbctl`), Plymouth, latest kernel.
+- **Also on:** Steam/Heroic/gamemode (`husky.desktop.gaming`), libvirt + Docker, declarative Flatpaks, CS9711 fingerprint reader, binfmt for `aarch64-linux` (builds pugnix's image).
 
-- **Architecture:** `x86_64-linux` (`nixpkgs-unstable`)
-- **Compositor & Shell:** [Niri](https://github.com/YaLTeR/niri) scrollable tiling Wayland compositor paired with [Noctalia Shell](https://github.com/noctalia-dev/noctalia) and `noctalia-greeter`.
-- **GPU Architecture:** Hybrid graphics (AMD iGPU + NVIDIA dGPU) managed with NVIDIA PRIME offload (`PCI:1:0:0` / `PCI:22:0:0`) and sync modes.
-- **Security & Boot:** Full UEFI Secure Boot integration using [Lanzaboote](https://github.com/nix-community/lanzaboote) (`sbctl`) and TPM2 support.
-- **Audio Stack:** PipeWire with Low-Latency Pro Audio profile and EasyEffects presets.
-- **Development Toolchain:** FNM (Fast Node Manager), Node.js 24, Python 3.12 with complete venv/wheel/pip tooling, Docker, and Pi Coding Agent.
-- **Theming:** Catppuccin Mocha Mauve applied consistently across terminal, shell (Zsh + Starship), and UI components.
+### 🚀 Installation
 
----
+#### 1. Install
 
-### 🚀 Bootstrapping & Installation
-
-#### 1. Disk Preparation and Installation
-
-Boot from an official NixOS Live USB, partition and format your drive (EFI + Btrfs/Ext4 root), and mount it to `/mnt`:
+Boot a NixOS live USB, partition (EFI + Btrfs root) and mount on `/mnt`, then:
 
 ```bash
-# Generate baseline hardware scan
 nixos-generate-config --root /mnt
+git clone https://github.com/JampyVi98/huskyos.git /mnt/home/jampyvi/nixos
+cp /mnt/etc/nixos/hardware-configuration.nix /mnt/home/jampyvi/nixos/hosts/huskynix/
 
-# Clone this repository
-cd /mnt/etc && mv nixos nix.bak
-git clone https://github.com/JampyVi98/nixtalia-niri.git nixos
-mv nix.bak/hardware-configuration.nix nixos/devices/desktop/huskynix/hardware-configuration.nix
-rm -rf nix.bak
-
-# Install system configuration
-cd nixos
-nixos-install --flake .#huskynix
-nixos-enter --root /mnt -c 'passwd jampyvi'
+nixos-install --flake /mnt/home/jampyvi/nixos#huskynix
+nixos-enter --root /mnt -c 'passwd jampyvi; chown -R jampyvi:users /home/jampyvi/nixos'
 reboot
 ```
 
-#### 2. User Setup
+The flake has to live at `~/nixos`: `programs.nh.flake` and Ryoku's `updateFlake` both point there.
 
-After logging into the newly installed system, move the configuration to your user directory:
+#### 2. Secure Boot (Lanzaboote)
 
-```bash
-sudo cp -r /etc/nixos ~/nixos
-sudo chown -R jampyvi:users ~/nixos
-```
-
-#### 3. Secure Boot Enrollment (Lanzaboote)
-
-To enable signed kernel boots through Lanzaboote:
-
-1. Enter your motherboard UEFI firmware and set Secure Boot to **Setup Mode** (clear existing factory PK/KEK keys).
-2. Boot into NixOS and run:
+1. In the UEFI firmware, put Secure Boot in **Setup Mode** (clear the factory PK/KEK).
+2. From NixOS:
 
 ```bash
-# Generate your personal cryptographic keys
-sudo nix run nixpkgs#sbctl -- create-keys
-
-# Unlock immutable efivars if protected by kernel
+sudo sbctl create-keys
 sudo chattr -i /sys/firmware/efi/efivars/{PK,KEK,db}* 2>/dev/null || true
-
-# Enroll generated keys (including Microsoft signatures for dual-boot compatibility)
-sudo nix run nixpkgs#sbctl -- enroll-keys --microsoft
+sudo sbctl enroll-keys --microsoft
 ```
 
-3. Reboot, re-enter your BIOS, and toggle Secure Boot back to **Enabled**.
+3. Reboot and set Secure Boot back to **Enabled**.
 
-#### 4. System Rebuilds
-
-Apply changes locally using `nh` or the quick alias:
+#### 3. Rebuild
 
 ```bash
-# Using nh directly:
-nh os switch ~/nixos -H huskynix
-
-# Or with the quick alias:
-nos
+nos   # nh os switch
 ```
 
 ---
 
 ## Español
 
-**HuskyNix** es la estación de trabajo principal de alto rendimiento de este ecosistema. Basada en `nixpkgs-unstable`, combina un entorno Wayland dinámico, aceleración gráfica híbrida y seguridad criptográfica en el arranque.
+### ⚙️ Stack
 
-### ⚙️ Especificaciones y Stack del Sistema
+- **Arquitectura:** `x86_64-linux` sobre `nixos-unstable`.
+- **Escritorio:** [Ryoku](https://github.com/aethctl/Ryoku-on-NixOS) sobre el compositor niri (sesión `ryoku-niri`), lanzado desde SDDM con el tema de Ryoku. Ryoku escribe su propia config en `~/.config` en cada activación; Home Manager solo maneja los archivos que Ryoku no toca (`kitty/user.conf`, el `config` de ghostty, qt5ct, ...).
+- **Greeter:** SDDM sobre un kiosk de weston con cursor por software, más login con huella. En [`modules/nixos/desktop/greeter`](../../modules/nixos/desktop/greeter/default.nix) está explicado por qué existe cada arreglo. Qué monitores se encienden en el login lo define `husky.desktop.greeter.outputs` en este host.
+- **GPU:** iGPU AMD + dGPU NVIDIA con PRIME offload (`PCI:22:0:0` / `PCI:1:0:0`).
+- **Arranque:** UEFI Secure Boot con [Lanzaboote](https://github.com/nix-community/lanzaboote) (`sbctl`), Plymouth, kernel más reciente.
+- **Además:** Steam/Heroic/gamemode (`husky.desktop.gaming`), libvirt + Docker, Flatpaks declarativos, lector de huella CS9711, binfmt para `aarch64-linux` (genera la imagen de pugnix).
 
-- **Arquitectura:** `x86_64-linux` (`nixpkgs-unstable`)
-- **Compositor y Shell:** Compositor de mosaico desplazable [Niri](https://github.com/YaLTeR/niri) (Wayland) integrado con [Noctalia Shell](https://github.com/noctalia-dev/noctalia) y `noctalia-greeter`.
-- **Aceleración Gráfica:** Configuración híbrida (AMD iGPU + NVIDIA dGPU) con NVIDIA PRIME Offload (`PCI:1:0:0` / `PCI:22:0:0`).
-- **Seguridad de Arranque:** UEFI Secure Boot gestionado por [Lanzaboote](https://github.com/nix-community/lanzaboote) (`sbctl`) con soporte para TPM2.
-- **Audio:** PipeWire con perfil Pro Audio y ecualización con EasyEffects.
-- **Entorno de Desarrollo:** FNM (Fast Node Manager), Node.js 24, Python 3.12 configurado con pip/uv/wheel/virtualenv, Docker y Pi Coding Agent.
-- **Identidad Visual:** Catppuccin Mocha Mauve integrado de forma declarativa en el compositor, terminal, shell (Zsh + Starship) y utilitarios.
+### 🚀 Instalación
 
----
+#### 1. Instalar
 
-### 🚀 Instalación y Puesta a Punto
-
-#### 1. Preparación de Discos e Instalación
-
-Inicia desde una memoria USB Live de NixOS, particiona tus discos (partición EFI + partición raíz) y móntalos en `/mnt`:
+Arranca un USB live de NixOS, particiona (EFI + raíz Btrfs) y monta en `/mnt`; luego:
 
 ```bash
-# Generar escaneo de hardware base
 nixos-generate-config --root /mnt
+git clone https://github.com/JampyVi98/huskyos.git /mnt/home/jampyvi/nixos
+cp /mnt/etc/nixos/hardware-configuration.nix /mnt/home/jampyvi/nixos/hosts/huskynix/
 
-# Clonar este repositorio
-cd /mnt/etc && mv nixos nix.bak
-git clone https://github.com/JampyVi98/nixtalia-niri.git nixos
-mv nix.bak/hardware-configuration.nix nixos/devices/desktop/huskynix/hardware-configuration.nix
-rm -rf nix.bak
-
-# Instalar configuración de HuskyNix
-cd nixos
-nixos-install --flake .#huskynix
-nixos-enter --root /mnt -c 'passwd jampyvi'
+nixos-install --flake /mnt/home/jampyvi/nixos#huskynix
+nixos-enter --root /mnt -c 'passwd jampyvi; chown -R jampyvi:users /home/jampyvi/nixos'
 reboot
 ```
 
-#### 2. Configuración Post-Instalación
+El flake tiene que vivir en `~/nixos`: `programs.nh.flake` y el `updateFlake` de Ryoku apuntan ahí.
 
-Al iniciar sesión en el nuevo sistema, copia el repositorio a tu directorio personal:
+#### 2. Secure Boot (Lanzaboote)
 
-```bash
-sudo cp -r /etc/nixos ~/nixos
-sudo chown -R jampyvi:users ~/nixos
-```
-
-#### 3. Enrolamiento de Secure Boot (Lanzaboote)
-
-Para firmar los kernels y binarios EFI mediante Lanzaboote:
-
-1. Ingresa a la BIOS/UEFI de tu placa madre y coloca Secure Boot en **Setup Mode** (limpiando las llaves PK/KEK existentes).
-2. Inicia NixOS y ejecuta:
+1. En el firmware UEFI, pon Secure Boot en **Setup Mode** (borra las llaves PK/KEK de fábrica).
+2. Desde NixOS:
 
 ```bash
-# Generar llaves criptográficas privadas
-sudo nix run nixpkgs#sbctl -- create-keys
-
-# Desbloquear efivars inmutables si el kernel las protege
+sudo sbctl create-keys
 sudo chattr -i /sys/firmware/efi/efivars/{PK,KEK,db}* 2>/dev/null || true
-
-# Enrolar llaves (incluye certificados de Microsoft para compatibilidad con Windows)
-sudo nix run nixpkgs#sbctl -- enroll-keys --microsoft
+sudo sbctl enroll-keys --microsoft
 ```
 
-3. Reinicia, ingresa a la BIOS y activa nuevamente Secure Boot a **Enabled**.
+3. Reinicia y vuelve a poner Secure Boot en **Enabled**.
 
-#### 4. Reconstrucción del Sistema
-
-Para aplicar cambios locales usa `nh` o el alias integrado:
+#### 3. Reconstruir
 
 ```bash
-# Usando nh directamente:
-nh os switch ~/nixos -H huskynix
-
-# O con el alias rápido:
-nos
+nos   # nh os switch
 ```
