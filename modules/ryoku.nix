@@ -18,6 +18,7 @@ in {
   config = lib.mkIf cfg.enable {
     programs.ryoku = {
       enable = true;
+      updateFlake = "/home/jampyvi/nixos";
       upstreamPackages.enable = false;
       binaryCache.enable = true;
       defaultCompositor = "hyprland";

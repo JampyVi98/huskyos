@@ -72,6 +72,7 @@ in {
     ../../../modules/virtualization.nix
     ../../../modules/polkit.nix
     ../../../modules/fingerprint.nix
+    ../../../modules/nscd.nix
   ];
 
   # hostname

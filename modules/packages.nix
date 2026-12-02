@@ -25,6 +25,7 @@
     loupe
     lsof
     manga-tui
+    mcp-nixos
     nh
     networkmanagerapplet
     nix-search-tv
@@ -70,6 +71,7 @@
         setuptools
         wheel
       ]))
+    spec-kit
     uv
     tectonic
     texlab
@@ -78,6 +80,7 @@
 
   appsPackages = with pkgs; [
     bitwarden-desktop
+    claude-code
     # (retroarch.withCores (cores: with cores; [ mgba ]))
     vesktop
     element-desktop
@@ -93,7 +96,6 @@
     gnome-calculator
     gnome-disk-utility
     gnome-boxes
-    # Herdr desktop app + its `hc` CLI (herdr-core) for agents
     herdr-core
     herdr-desktop
     lazydocker
