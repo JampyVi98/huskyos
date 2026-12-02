@@ -67,7 +67,6 @@ _NixOS + Home Manager flake for a [Ryoku](https://github.com/aethctl/Ryoku-on-Ni
 
 - [raexera/yuki](https://github.com/raexera/yuki): flake-parts layout, `flake/`, `hosts/`, dev tooling
 - [nuclear-gumbo/nixos](https://github.com/nuclear-gumbo/nixos): opt-in modules toggled per host
-- [epic9491/nixos](https://github.com/epic9491/nixos)
 - [aethctl/Ryoku-on-NixOS](https://github.com/aethctl/Ryoku-on-NixOS)
 
 ---
@@ -131,5 +130,4 @@ _NixOS + Home Manager flake for a [Ryoku](https://github.com/aethctl/Ryoku-on-Ni
 
 - [raexera/yuki](https://github.com/raexera/yuki): estructura con flake-parts, `flake/`, `hosts/`, herramientas de desarrollo
 - [nuclear-gumbo/nixos](https://github.com/nuclear-gumbo/nixos): módulos opcionales activados por host
-- [epic9491/nixos](https://github.com/epic9491/nixos)
 - [aethctl/Ryoku-on-NixOS](https://github.com/aethctl/Ryoku-on-NixOS)
