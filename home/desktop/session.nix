@@ -1,8 +1,4 @@
-{
-  pkgs,
-  ...
-}: {
-
+{pkgs, ...}: {
   home = {
     username = "jampyvi";
     homeDirectory = "/home/jampyvi";

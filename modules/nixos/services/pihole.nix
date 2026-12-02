@@ -34,8 +34,8 @@ in {
 
     # Open firewall ports for DNS (53) and Web UI (default 80)
     networking.firewall = {
-      allowedTCPPorts = [ 53 cfg.port ];
-      allowedUDPPorts = [ 53 67 ];
+      allowedTCPPorts = [53 cfg.port];
+      allowedUDPPorts = [53 67];
     };
 
     # Declarative OCI container definition for Pi-hole
@@ -49,13 +49,15 @@ in {
           "53:53/udp"
           "${toString cfg.port}:80/tcp"
         ];
-        environment = {
-          TZ = config.time.timeZone;
-          DNSMASQ_LISTENING = "all";
-          FTLCONF_dns_listeningMode = "all";
-        } // (lib.optionalAttrs (cfg.password != null) {
-          WEBPASSWORD = cfg.password;
-        });
+        environment =
+          {
+            TZ = config.time.timeZone;
+            DNSMASQ_LISTENING = "all";
+            FTLCONF_dns_listeningMode = "all";
+          }
+          // (lib.optionalAttrs (cfg.password != null) {
+            WEBPASSWORD = cfg.password;
+          });
         volumes = [
           "/var/lib/pihole/etc-pihole:/etc/pihole"
           "/var/lib/pihole/etc-dnsmasq.d:/etc/dnsmasq.d"

@@ -1,0 +1,2 @@
+# statix: nesting every option under one attrset is a style choice, not a bug.
+disabled = ["repeated_keys"]

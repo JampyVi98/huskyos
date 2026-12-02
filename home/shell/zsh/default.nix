@@ -1,7 +1,6 @@
 {
   pkgs,
   lib,
-  hostName,
   ...
 }: {
   imports = [
@@ -60,20 +59,15 @@
       nu = "nix-update";
       nos = "nh os switch ~/nixos -H huskynix -e /run/wrappers/bin/sudo";
       npu = "nh os switch ~/nixos -H huskynix --update -e /run/wrappers/bin/sudo";
-      nhs = "nh home switch ~/nixos -H huskynix";
       nrp = "nh os switch ~/nixos -H pugnix --target-host jampyvi@192.168.18.110";
 
       cleanup = "sudo nix-collect-garbage --delete-older-than 3d && nix-collect-garbage -d";
       repair = "nix-store --verify --check-contents --repair";
 
-      # ls = "eza";
       spf = "superfile";
-      battery-health = "upower -i /org/freedesktop/UPower/devices/battery_BAT0";
       lz = "lazyssh";
       lg = "lazygit";
       ld = "lazydocker";
-      borg_backup = "systemctl restart borgbackup-job-${hostName}-home";
-      borg_logs = "journalctl -u borgbackup-job-${hostName}-home";
       antigravity = "agy";
       port_forward = "while true ; do date ; natpmpc -a 1 0 udp 60 -g 10.2.0.1 && natpmpc -a 1 0 tcp 60 -g 10.2.0.1 || { echo -e 'ERROR with natpmpc command \a' ; break ; } ; sleep 45 ; done";
     };

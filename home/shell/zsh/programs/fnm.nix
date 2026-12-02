@@ -1,5 +1,5 @@
-{ pkgs, ... }: {
-  home.packages = [ pkgs.fnm ];
+{pkgs, ...}: {
+  home.packages = [pkgs.fnm];
 
   programs.zsh.initContent = ''
     # Fast Node Manager (fnm)

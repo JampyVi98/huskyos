@@ -1,6 +1,4 @@
-{
-  ...
-}: {
+_: {
   # GTK settings are owned by Ryoku: ryoku materialize rewrites
   # ~/.config/gtk-3.0/settings.ini and gtk-4.0/settings.ini on every
   # activation, and the Ryoku shell rewrites them again on palette changes.

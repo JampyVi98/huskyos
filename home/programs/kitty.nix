@@ -1,7 +1,4 @@
-{
-  lib,
-  ...
-}: let
+{lib, ...}: let
   settings = {
     # Fonts
     font_family = "GeistMono Nerd Font Mono";

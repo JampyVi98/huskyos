@@ -89,36 +89,37 @@ in {
   config = lib.mkIf config.husky.desktop.ryoku.enable {
     nixpkgs.overlays = [
       (_final: prev: {
-      weston = prev.weston.overrideAttrs (old: {
-        postPatch = (old.postPatch or "") + ''
-          substituteInPlace libweston/backend-drm/state-propose.c \
-            --replace-fail 'if (!cursor_plane || device->cursors_are_broken) {' \
-                           'if (!cursor_plane || device->cursors_are_broken || getenv("WESTON_NO_CURSOR_PLANES") || getenv("WLR_NO_HARDWARE_CURSORS")) {'
-          substituteInPlace libweston/backend-drm/drm.c \
-            --replace-fail 'if (!device->cursors_are_broken)' \
-                           'if (!device->cursors_are_broken && !getenv("WESTON_NO_CURSOR_PLANES") && !getenv("WLR_NO_HARDWARE_CURSORS"))' \
-            --replace-fail 'cursor_plane =
-		drm_output_find_special_plane(device, output,
-					      WDRM_PLANE_TYPE_CURSOR);' \
-                           'if (getenv("WESTON_NO_CURSOR_PLANES") || getenv("WLR_NO_HARDWARE_CURSORS"))
-		cursor_plane = NULL;
-	else
-		cursor_plane = drm_output_find_special_plane(device, output, WDRM_PLANE_TYPE_CURSOR);'
-        '';
-      });
+        weston = prev.weston.overrideAttrs (old: {
+          postPatch =
+            (old.postPatch or "")
+            + ''
+                        substituteInPlace libweston/backend-drm/state-propose.c \
+                          --replace-fail 'if (!cursor_plane || device->cursors_are_broken) {' \
+                                         'if (!cursor_plane || device->cursors_are_broken || getenv("WESTON_NO_CURSOR_PLANES") || getenv("WLR_NO_HARDWARE_CURSORS")) {'
+                        substituteInPlace libweston/backend-drm/drm.c \
+                          --replace-fail 'if (!device->cursors_are_broken)' \
+                                         'if (!device->cursors_are_broken && !getenv("WESTON_NO_CURSOR_PLANES") && !getenv("WLR_NO_HARDWARE_CURSORS"))' \
+                          --replace-fail 'cursor_plane =
+              		drm_output_find_special_plane(device, output,
+              					      WDRM_PLANE_TYPE_CURSOR);' \
+                                         'if (getenv("WESTON_NO_CURSOR_PLANES") || getenv("WLR_NO_HARDWARE_CURSORS"))
+              		cursor_plane = NULL;
+              	else
+              		cursor_plane = drm_output_find_special_plane(device, output, WDRM_PLANE_TYPE_CURSOR);'
+            '';
+        });
 
         kdePackages = prev.kdePackages.overrideScope (_kfinal: kprev: {
-          sddm =
-            prev.lib.makeOverridable (
-              args:
-                (kprev.sddm.override args).overrideAttrs (old: {
-                  buildCommand =
-                    builtins.replaceStrings
-                    ["--set SDDM_GREETER_DIR $out/bin"]
-                    ["--set SDDM_GREETER_DIR $out/bin --set-default QT_QPA_PLATFORMTHEME generic --set-default XCURSOR_PATH ${iconsDir} --set-default XCURSOR_THEME ${cursor.theme} --set-default XCURSOR_SIZE ${toString cursor.size}"]
-                    old.buildCommand;
-                })
-            ) {};
+          sddm = prev.lib.makeOverridable (
+            args:
+              (kprev.sddm.override args).overrideAttrs (old: {
+                buildCommand =
+                  builtins.replaceStrings
+                  ["--set SDDM_GREETER_DIR $out/bin"]
+                  ["--set SDDM_GREETER_DIR $out/bin --set-default QT_QPA_PLATFORMTHEME generic --set-default XCURSOR_PATH ${iconsDir} --set-default XCURSOR_THEME ${cursor.theme} --set-default XCURSOR_SIZE ${toString cursor.size}"]
+                  old.buildCommand;
+              })
+          ) {};
         });
       })
     ];

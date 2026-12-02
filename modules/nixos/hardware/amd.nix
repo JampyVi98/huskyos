@@ -1,7 +1,4 @@
-{
-  lib,
-  ...
-}: let
+{lib, ...}: let
   inherit (lib) mkDefault;
 in {
   # Cargar el módulo kernel de AMD temprano en el proceso de arranque

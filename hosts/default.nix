@@ -31,13 +31,6 @@
               useUserPackages = true;
               backupFileExtension = "backup";
               extraSpecialArgs = {inherit inputs self;};
-              sharedModules = [
-                (
-                  {osConfig, ...}: {
-                    _module.args.hostName = osConfig.networking.hostName;
-                  }
-                )
-              ];
               users.jampyvi.imports = [homeProfile];
             };
           }
@@ -54,7 +47,6 @@ in {
       homeProfile = ../home/profiles/desktop.nix;
       modules = [
         inputs.flatpaks.nixosModules.default
-        inputs.agenix.nixosModules.default
         inputs.catppuccin.nixosModules.catppuccin
         inputs.lanzaboote.nixosModules.lanzaboote
       ];

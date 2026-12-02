@@ -8,15 +8,11 @@
     ./gpg.nix
     ./herdr.nix
     ./kitty.nix
-    # ./mpv.nix
-    # ./obs-studio.nix
     ./ssh.nix
     ./brave.nix
     ./thunderbird.nix
     ./obsidian.nix
     ./opencode.nix
     ./pi.nix
-    # ./openclaw.nix
-    # ./vesktop.nix
   ];
 }

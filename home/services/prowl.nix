@@ -8,10 +8,10 @@
   systemd.user.services.ryoku-prowl = {
     Unit = {
       Description = "Prowl model gateway for the Ryoku Rashin agent";
-      After = [ "default.target" ];
+      After = ["default.target"];
     };
 
-    Install.WantedBy = [ "default.target" ];
+    Install.WantedBy = ["default.target"];
 
     Service = {
       # `prowl gateway up` daemonizes and returns, so the unit stays active

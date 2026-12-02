@@ -90,7 +90,7 @@ in {
       inherit (cfg) veryVerbose;
       inherit (cfg) flatpakDir;
       alwaysRunOnActivation = cfg.forceRunOnActivation;
-      onCalendar = "weekly";
+      inherit (cfg) onCalendar;
 
       # optional hooks
       preRemotesCommand = "";

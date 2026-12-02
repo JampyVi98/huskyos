@@ -24,10 +24,5 @@ in {
       spiceUSBRedirection.enable = true;
       docker.enable = true;
     };
-
-    services = {
-      qemuGuest.enable = true;
-      spice-vdagentd.enable = true;
-    };
   };
 }

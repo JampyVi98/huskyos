@@ -49,12 +49,6 @@
   ];
 
   devPackages = with pkgs; [
-    # rustup
-    # cargo
-    # gcc
-    # rustlings
-    # terraform
-    # distrobox
     antigravity-cli
     astro-language-server
     bubblewrap
@@ -81,7 +75,6 @@
   appsPackages = with pkgs; [
     bitwarden-desktop
     claude-code
-    # (retroarch.withCores (cores: with cores; [ mgba ]))
     vesktop
     element-desktop
     file-roller
@@ -103,7 +96,7 @@
     lutris
     kando
     mission-center
-    nvtopPackages.full
+    nvtop
     piper
     teams-for-linux
     vivaldi
@@ -120,12 +113,6 @@
     john
     metasploit
     nmap
-    # nikto
-    # (openvas-scanner.overrideAttrs (old: {
-    #   env = (old.env or { }) // {
-    #     NIX_CFLAGS_COMPILE = (old.env.NIX_CFLAGS_COMPILE or "") + " -Wno-error";
-    #   };
-    # }))
     sqlmap
     wireshark
   ];
