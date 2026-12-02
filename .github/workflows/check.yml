@@ -1,0 +1,33 @@
+name: check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - name: alejandra, deadnix, statix
+        run: nix build -L .#checks.x86_64-linux.pre-commit
+
+  # Evaluate every host on its own architecture: catppuccin generates themes
+  # through import-from-derivation, which an x86 runner cannot build for the Pi.
+  eval:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: huskynix
+            runner: ubuntu-latest
+          - host: pugnix
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - name: evaluate ${{ matrix.host }}
+        run: nix eval --raw .#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel.drvPath

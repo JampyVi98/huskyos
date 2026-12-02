@@ -20,6 +20,11 @@
       inputs.nixpkgs-lib.follows = "nixpkgs-unstable";
     };
 
+    git-hooks = {
+      url = "github:cachix/git-hooks.nix";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
     home-managerU = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs-unstable";

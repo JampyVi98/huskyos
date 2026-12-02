@@ -1,10 +1,14 @@
+# Declarative flatpaks through in-a-dil-emma/declarative-flatpak.
 {
   config,
+  inputs,
   lib,
   ...
 }: let
   cfg = config.husky.desktop.flatpak;
 in {
+  imports = [inputs.flatpaks.nixosModules.default];
+
   options.husky.desktop.flatpak = {
     enable = lib.mkEnableOption "Flatpak configuration";
 

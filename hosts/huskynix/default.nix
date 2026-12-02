@@ -1,14 +1,4 @@
-{pkgs, ...}: let
-  heroic-wrapped = pkgs.symlinkJoin {
-    name = "heroic";
-    paths = [
-      (pkgs.writeShellScriptBin "heroic" ''
-        exec ${pkgs.steam-run}/bin/steam-run ${pkgs.heroic}/bin/heroic "$@"
-      '')
-      pkgs.heroic
-    ];
-  };
-in {
+{pkgs, ...}: {
   imports = [
     ./hardware-configuration.nix
     ../../modules/nixos/desktop
@@ -19,8 +9,6 @@ in {
     ../../modules/nixos/services
   ];
 
-  networking.hostName = "HuskyNix";
-
   husky = {
     desktop = {
       enable = true;
@@ -30,6 +18,7 @@ in {
         apps = true; # desktop applications
         cybersec = true; # pentesting and security tools
       };
+      gaming.enable = true;
       ryoku.enable = true;
       # Only the main monitor lights up at the login screen.
       greeter.outputs = [
@@ -64,10 +53,6 @@ in {
     };
   };
 
-  programs.steam = {
-    enable = true;
-  };
-  programs.gamemode.enable = true;
   programs.coolercontrol.enable = true;
   services.ratbagd.enable = true;
   hardware.cpu.amd.updateMicrocode = true;
@@ -87,22 +72,19 @@ in {
   };
 
   environment.systemPackages = with pkgs; [
-    lm_sensors
-    steam-run
-    heroic-wrapped
     input-remapper
+    lm_sensors
     v4l-utils
-    mangohud
-    protonup-qt
   ];
 
-  networking.firewall = {
-    allowedTCPPorts = [25565];
-  };
+  # Minecraft server (LAN worlds hosted from Prism Launcher).
+  networking.firewall.allowedTCPPorts = [25565];
 
   services.btrfs.autoScrub = {
     enable = true;
     interval = "monthly";
     fileSystems = ["/"];
   };
+
+  system.stateVersion = "25.05";
 }

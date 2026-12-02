@@ -10,42 +10,18 @@ in {
   options.husky.server.enable = lib.mkEnableOption "headless server baseline";
 
   config = lib.mkIf cfg.enable {
-    nix.settings.experimental-features = [
-      "nix-command"
-      "flakes"
-    ];
-
-    nixpkgs.config.allowUnfree = true;
-
     environment.enableAllTerminfo = true;
 
-    networking.networkmanager.enable = true;
-
-    nix.gc = {
-      automatic = true;
-      dates = "weekly";
-      options = "--delete-older-than 14d";
-    };
-
-    nix.optimise = {
-      automatic = true;
-      dates = ["weekly"];
-    };
+    # Keep twice as long as the desktop: the Pi is rebuilt far less often.
+    programs.nh.clean.extraArgs = "--keep-since 14d --keep 5";
 
     services.journald.extraConfig = ''
       SystemMaxUse=500M
     '';
 
-    time.timeZone = "America/Guayaquil";
+    console.keyMap = "us";
 
-    i18n.defaultLocale = "en_US.UTF-8";
-    console = {
-      font = "Lat2-Terminus16";
-      keyMap = "us";
-    };
-
-    programs.zsh.enable = true;
-    environment.pathsToLink = ["/share/zsh"];
+    users.users.jampyvi.extraGroups = ["docker"];
 
     environment.systemPackages = with pkgs; [
       # tools/etc
@@ -79,8 +55,6 @@ in {
       spf = "superfile";
     };
 
-    services.tailscale.enable = true;
-
     virtualisation.docker = {
       enable = true;
       autoPrune = {
@@ -88,7 +62,5 @@ in {
         dates = "weekly";
       };
     };
-
-    system.stateVersion = "25.05";
   };
 }

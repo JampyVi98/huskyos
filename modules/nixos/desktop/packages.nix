@@ -26,7 +26,6 @@
     lsof
     manga-tui
     mcp-nixos
-    nh
     networkmanagerapplet
     nix-search-tv
     nil

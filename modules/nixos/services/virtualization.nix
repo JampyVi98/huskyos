@@ -10,6 +10,11 @@ in {
   config = lib.mkIf cfg.enable {
     programs.virt-manager.enable = true;
 
+    users.users.jampyvi.extraGroups = [
+      "docker"
+      "libvirtd"
+    ];
+
     # Required for Elasticsearch and memory-intensive container engines (e.g., OpenCTI)
     boot.kernel.sysctl = {
       "vm.max_map_count" = 1048575;

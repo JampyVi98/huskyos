@@ -57,11 +57,13 @@
       nr = "nix run";
       ns = "nix-shell -p";
       nu = "nix-update";
-      nos = "nh os switch ~/nixos -H huskynix -e /run/wrappers/bin/sudo";
-      npu = "nh os switch ~/nixos -H huskynix --update -e /run/wrappers/bin/sudo";
-      nrp = "nh os switch ~/nixos -H pugnix --target-host jampyvi@192.168.18.110";
+      # nh reads the flake path from NH_FLAKE (programs.nh.flake) and the
+      # host from the hostname, so the local host needs neither.
+      nos = "nh os switch -e /run/wrappers/bin/sudo";
+      npu = "nh os switch --update -e /run/wrappers/bin/sudo";
+      nrp = "nh os switch -H pugnix --target-host jampyvi@192.168.18.110";
 
-      cleanup = "sudo nix-collect-garbage --delete-older-than 3d && nix-collect-garbage -d";
+      cleanup = "nh clean all --keep-since 3d";
       repair = "nix-store --verify --check-contents --repair";
 
       spf = "superfile";

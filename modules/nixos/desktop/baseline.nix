@@ -9,21 +9,6 @@ in {
   options.husky.desktop.enable = lib.mkEnableOption "desktop workstation baseline";
 
   config = lib.mkIf cfg.enable {
-    nix.settings = {
-      experimental-features = [
-        "nix-command"
-        "flakes"
-      ];
-      substituters = [
-        "https://nix-community.cachix.org"
-      ];
-      trusted-public-keys = [
-        "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-      ];
-    };
-
-    nixpkgs.config.allowUnfree = true;
-
     catppuccin = {
       enable = true;
       autoEnable = true;
@@ -31,74 +16,20 @@ in {
       accent = "sapphire";
     };
 
-    boot = {
-      loader = {
-        systemd-boot.enable = lib.mkForce false;
-        efi.canTouchEfiVariables = true;
-      };
-      lanzaboote = {
-        enable = true;
-        pkiBundle = "/var/lib/sbctl";
-      };
-      kernelPackages = pkgs.linuxPackages_latest;
-      kernelModules = ["uvcvideo"];
-      plymouth.enable = true;
-      consoleLogLevel = 0;
-      kernelParams = [
-        "quiet"
-        "splash"
-        "boot.shell_on_fail"
-        "loglevel=3"
-        "rd.systemd.show_status=false"
-        "rd.udev.log_level=3"
-        "udev.log_priority=3"
-      ];
-    };
-
-    environment.systemPackages = [pkgs.sbctl];
-
     hardware.enableAllFirmware = true;
-
-    networking.networkmanager.enable = true;
-
-    nix.gc = {
-      automatic = true;
-      dates = "weekly";
-      options = "--delete-older-than 7d";
-    };
-
-    nix.optimise = {
-      automatic = true;
-      dates = ["weekly"];
-    };
-
-    time.timeZone = "America/Guayaquil";
 
     services.xserver.xkb = {
       layout = "latam";
     };
 
-    i18n.defaultLocale = "en_US.UTF-8";
-    console = {
-      font = "Lat2-Terminus16";
-      keyMap = "la-latin1";
-    };
+    console.keyMap = "la-latin1";
 
-    users.users.jampyvi = {
-      isNormalUser = true;
-      shell = pkgs.zsh;
-      extraGroups = [
-        "wheel"
-        "networkmanager"
-        "input"
-        "sound"
-        "video"
-        "audio"
-        "libvirtd"
-        "borg"
-        "docker"
-      ];
-    };
+    users.users.jampyvi.extraGroups = [
+      "input"
+      "sound"
+      "video"
+      "audio"
+    ];
 
     hardware.bluetooth = {
       enable = true;
@@ -200,15 +131,12 @@ in {
     };
     services.envfs.enable = true;
     documentation.doc.enable = false;
-    programs.zsh.enable = true;
     environment.localBinInPath = true;
     environment.extraInit = ''
       export PATH="$HOME/.herdr-projects/data/bin:$PATH"
     '';
-    environment.pathsToLink = ["/share/zsh"];
 
     services = {
-      tailscale.enable = true;
       syncthing = {
         enable = true;
         user = "jampyvi";
@@ -231,7 +159,5 @@ in {
 
     xdg.portal.enable = true;
     xdg.portal.extraPortals = [pkgs.xdg-desktop-portal-gtk];
-
-    system.stateVersion = "25.05";
   };
 }

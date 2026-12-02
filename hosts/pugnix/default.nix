@@ -8,8 +8,6 @@
     ../../modules/nixos/services
   ];
 
-  networking.hostName = "PugNix";
-
   husky = {
     server.enable = true;
     services = {
@@ -29,20 +27,7 @@
     accent = "mauve";
   };
 
-  # Trust jampyvi to allow remote deployments (copying closures)
-  nix.settings.trusted-users = ["root" "jampyvi"];
-
-  # User configuration
-  users.users.jampyvi = {
-    isNormalUser = true;
-    shell = pkgs.zsh;
-    hashedPassword = "$6$aGcOhn9g1.uBso1m$i3Pm8hQ8Ao.4bjS8oqU0mYyxfZwSBUCWzFa045uimCfelSVl/fNmZHzZ5bHN2ouEYYgA6zucTYZsMKoE18JFF/";
-    extraGroups = [
-      "wheel"
-      "networkmanager"
-      "docker"
-    ];
-  };
+  users.users.jampyvi.hashedPassword = "$6$aGcOhn9g1.uBso1m$i3Pm8hQ8Ao.4bjS8oqU0mYyxfZwSBUCWzFa045uimCfelSVl/fNmZHzZ5bHN2ouEYYgA6zucTYZsMKoE18JFF/";
 
   # Raspberry Pi / SD Image settings
   # The sd-image-aarch64 module will handle the bootloader and filesystem setup.
@@ -55,7 +40,6 @@
   # Custom packages for PugNix server
   environment.systemPackages = with pkgs; [
     lsof
-    nh
     unzip
     tealdeer
     docker-compose
@@ -66,7 +50,5 @@
     zellij
   ];
 
-  # Disable some desktop-oriented virtualisation features from baseline.server if not needed
-  # but baseline.server only has docker and qemuGuest, which are fine.
-  system.stateVersion = lib.mkForce "26.05";
+  system.stateVersion = "26.05";
 }

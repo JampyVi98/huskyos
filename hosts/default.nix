@@ -1,7 +1,9 @@
-# Every host is built by `mkHost`: the host directory (./<hostname>) plus the
-# Home Manager glue, with a Home Manager profile from ../home/profiles.
-# Host-wide behaviour lives in ../modules/nixos and is switched on per host
-# through the `husky.*` options.
+# Every host is built by `mkHost`: ./<hostname> plus ../modules/nixos/core,
+# Home Manager and a profile from ../home/profiles.
+#
+# The attribute name *is* the hostname. Both `nh os switch` (no -H) and
+# Ryoku's updater (`programs.ryoku.updateFlake` + "#" + hostName) look the
+# host up by hostName, so the two must never drift apart.
 {
   inputs,
   self,
@@ -16,15 +18,17 @@
     modules ? [],
   }:
     nixpkgs.lib.nixosSystem {
-      inherit system;
       specialArgs = {inherit inputs self;};
       modules =
         [
+          {
+            networking.hostName = hostname;
+            nixpkgs.hostPlatform = system;
+          }
           ./${hostname}
+          ../modules/nixos/core
+          inputs.catppuccin.nixosModules.catppuccin
           home-manager.nixosModules.home-manager
-        ]
-        ++ modules
-        ++ [
           {
             home-manager = {
               useGlobalPkgs = true;
@@ -34,7 +38,8 @@
               users.jampyvi.imports = [homeProfile];
             };
           }
-        ];
+        ]
+        ++ modules;
     };
 in {
   flake.nixosConfigurations = {
@@ -45,11 +50,6 @@ in {
       nixpkgs = inputs.nixpkgs-unstable;
       home-manager = inputs.home-managerU;
       homeProfile = ../home/profiles/desktop.nix;
-      modules = [
-        inputs.flatpaks.nixosModules.default
-        inputs.catppuccin.nixosModules.catppuccin
-        inputs.lanzaboote.nixosModules.lanzaboote
-      ];
     };
 
     # Raspberry Pi homelab server (Pi-hole, Hermes agent).
@@ -59,10 +59,7 @@ in {
       nixpkgs = inputs.nixpkgs-stable;
       home-manager = inputs.home-managerS;
       homeProfile = ../home/profiles/server.nix;
-      modules = [
-        "${inputs.nixpkgs-stable}/nixos/modules/installer/sd-card/sd-image-aarch64.nix"
-        inputs.catppuccin.nixosModules.catppuccin
-      ];
+      modules = ["${inputs.nixpkgs-stable}/nixos/modules/installer/sd-card/sd-image-aarch64.nix"];
     };
   };
 }

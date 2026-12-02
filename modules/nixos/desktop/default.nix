@@ -3,7 +3,9 @@
 {
   imports = [
     ./baseline.nix
+    ./boot.nix
     ./flatpak.nix
+    ./gaming.nix
     ./greeter
     ./nscd.nix
     ./packages.nix
