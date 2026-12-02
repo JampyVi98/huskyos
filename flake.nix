@@ -15,13 +15,6 @@
       inputs.nixpkgs.follows = "nixpkgs-stable";
     };
 
-    noctalia.url = "github:noctalia-dev/noctalia/legacy-v4";
-
-    noctalia-greeter = {
-      url = "github:noctalia-dev/noctalia-greeter";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
-
     ryoku = {
       url = "github:aethctl/Ryoku-on-NixOS";
       inputs.nixpkgs.follows = "nixpkgs-unstable";

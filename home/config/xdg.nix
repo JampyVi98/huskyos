@@ -1,7 +1,4 @@
-{
-  lib,
-  ...
-}: {
+_: {
   # ~/.config/niri/config.kdl is owned by Ryoku: ryoku materialize rewrites it
   # on every activation, and niri reads the per-machine overrides from
   # ~/.config/niri/user.kdl (seeded once, never touched by Ryoku).
@@ -18,11 +15,4 @@
     createDirectories = true;
     setSessionVariables = true;
   };
-
-  home.activation.ensureNoctaliaConfig = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    mkdir -p $HOME/.config/niri
-    if [ ! -f $HOME/.config/niri/noctalia.kdl ]; then
-      touch $HOME/.config/niri/noctalia.kdl
-    fi
-  '';
 }

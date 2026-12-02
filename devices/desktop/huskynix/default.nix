@@ -61,9 +61,7 @@ in {
     # ./backup.nix
     ../../../modules/baseline.nix # <-- shared config between laptop/desktop
     ../../../modules/flatpak.nix
-    ../../../modules/niri.nix #     <-- niri environment
-    ../../../modules/ryoku.nix # <-- ryoku environment
-    ../../../modules/kde.nix # <-- kde environment
+    ../../../modules/ryoku.nix
     ../../../modules/mount.nix
     ../../../modules/packages.nix
     ../../../modules/ssh.nix
@@ -79,7 +77,6 @@ in {
   networking.hostName = "HuskyNix";
 
   # Display Manager: Ryoku SDDM theme
-  services.displayManager.noctalia-greeter.enable = false;
   services.displayManager.sddm = {
     enable = true;
     settings = {
@@ -229,9 +226,7 @@ EOF
         cybersec = true; # enable pentesting and cybersecurity tools
       };
     };
-    niri.enable = true; # change to a different profile if you want
     ryoku.enable = true;
-    kde.enable = false;
     polkit.enable = true;
     ssh.enable = true; # enable default ssh configuration + authorized yubikeys
     virtualization.enable = true; # enable QEMU/KVM virtualization
@@ -244,12 +239,6 @@ EOF
       ];
     };
   };
-
-  # environments, switch to true or false as needed
-  # workstation.hypr.enable = true;
-  # workstation.gnome.enable = true;
-  # workstation.kde.enable = true;
-  # workstation.xfce.enable = true;
 
   mount = {
     media.enable = true;

@@ -34,4 +34,4 @@ ln -sf "$TARGET_DIR/usr/lib/millennium/libmillennium_hhx64.so"           "$STEAM
 chmod +x "$TARGET_DIR"/usr/lib/millennium/libmillennium_* 2>/dev/null || true
 
 log "Millennium successfully installed in user-space!"
-log "Please restart Steam and configure the Matugen theme to sync with Noctalia."
+log "Please restart Steam and configure the Matugen theme to sync with the Ryoku palette."
