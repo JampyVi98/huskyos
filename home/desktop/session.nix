@@ -22,10 +22,9 @@
   # on every activation, so Home Manager cannot own that file. btop itself is
   # installed system-wide by the Ryoku module.
 
-  services.gnome-keyring = {
-    enable = true;
-    components = ["secrets" "ssh"];
-  };
+  # gnome-keyring is started and unlocked by PAM at login
+  # (services.gnome.gnome-keyring on the NixOS side); a second, Home Manager
+  # managed daemon would only compete with it for the secrets bus name.
 
   services.udiskie = {
     enable = true;
