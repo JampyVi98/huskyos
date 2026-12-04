@@ -13,6 +13,10 @@
     services = {
       pihole.enable = true; # DNS ad-blocker in Docker
       ssh.enable = true;
+      octoprint = {
+        enable = true; # Ender 3 Neo (Marlin) over USB, web UI on :5000
+        webcam.host = "192.168.18.110"; # address the browser uses for live view
+      };
     };
   };
 
