@@ -1,7 +1,28 @@
-{pkgs, ...}: {
+{
+  pkgs,
+  lib,
+  inputs,
+  ...
+}: let
+  # WORKAROUND (2026-12): hermes-agent's nix/pm-packages.nix patches patchelf
+  # with NixOS/patchelf@59acc3d, which no longer applies to nixpkgs' patchelf
+  # (0.15.2), so every pm binary (ripgrep, ffmpeg, uv, python) fails to
+  # build. Rebuild pmPackages with plain patchelf by turning that override
+  # into a no-op. Drop this once upstream fixes pm-packages.nix.
+  hermesPkgs = inputs.hermes-agent.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+  pmPackages = lib.filterAttrs (_: lib.isDerivation) (
+    hermesPkgs.callPackage "${inputs.hermes-agent}/nix/pm-packages.nix" {
+      patchelf = hermesPkgs.patchelf // {overrideAttrs = _: hermesPkgs.patchelf;};
+    }
+  );
+  hermesPackage = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
+    inherit pmPackages;
+  };
+in {
   programs.hermes-agent.enable = true;
 
   services.hermes-agent = {
+    package = hermesPackage; # programs.hermes-agent.package follows this
     enable = false;
     workingDirectory = "/home/jampyvi";
 
