@@ -7,10 +7,6 @@
   cfg = config.husky.desktop;
 in {
   config = lib.mkIf cfg.enable {
-    environment.systemPackages = with pkgs; [
-      polkit_gnome
-    ];
-
     security.polkit.enable = true;
 
     security.polkit.extraConfig = ''
@@ -22,6 +18,11 @@ in {
       });
     '';
 
+    # The agent runs only as this user unit. polkit_gnome is deliberately not
+    # in environment.systemPackages: the package ships an XDG autostart entry
+    # that starts a second agent next to this unit, and one of the two then
+    # fails with "An authentication agent already exists for the given
+    # subject". ExecStart references the package, so it stays installed.
     systemd.user.services.polkit-gnome-authentication-agent-1 = {
       description = "polkit-gnome-authentication-agent-1";
       wantedBy = ["graphical-session.target"];
