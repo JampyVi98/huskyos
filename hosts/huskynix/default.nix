@@ -45,6 +45,7 @@
     services = {
       ssh.enable = true;
       virtualization.enable = true;
+      ollama.enable = true; # LLM API on :11434 (LAN), models in /var/lib/ollama
     };
 
     mounts = {

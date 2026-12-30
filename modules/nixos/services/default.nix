@@ -2,6 +2,7 @@
 {
   imports = [
     ./donetick.nix
+    ./ollama.nix
     ./octoprint.nix
     ./pihole.nix
     ./ssh.nix
