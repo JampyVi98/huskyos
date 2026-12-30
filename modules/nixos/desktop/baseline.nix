@@ -9,11 +9,14 @@ in {
   options.husky.desktop.enable = lib.mkEnableOption "desktop workstation baseline";
 
   config = lib.mkIf cfg.enable {
+    # Ryoku themes the desktop; catppuccin only covers what Ryoku does not.
     catppuccin = {
       enable = true;
-      autoEnable = true;
+      autoEnable = false;
       flavor = "mocha";
       accent = "sapphire";
+      plymouth.enable = true;
+      tty.enable = true;
     };
 
     hardware.enableAllFirmware = true;

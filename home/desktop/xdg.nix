@@ -10,6 +10,25 @@ _: {
     };
   };
 
+  # Ryoku installs Nautilus and khal for its own helpers (stash menu, calendar
+  # widget), so they stay installed; these entries only hide their launchers.
+  xdg.dataFile = {
+    "applications/org.gnome.Nautilus.desktop".text = ''
+      [Desktop Entry]
+      Type=Application
+      Name=Files
+      Exec=nautilus --new-window %U
+      NoDisplay=true
+    '';
+    "applications/khal.desktop".text = ''
+      [Desktop Entry]
+      Type=Application
+      Name=ikhal
+      Exec=ikhal
+      NoDisplay=true
+    '';
+  };
+
   xdg.userDirs = {
     enable = true;
     createDirectories = true;

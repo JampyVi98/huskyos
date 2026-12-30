@@ -16,7 +16,6 @@
   };
 
   programs.home-manager.enable = true;
-  programs.fuzzel.enable = true;
 
   # btop is owned by Ryoku: ryoku materialize rewrites ~/.config/btop/btop.conf
   # on every activation, so Home Manager cannot own that file. btop itself is

@@ -9,7 +9,6 @@
   toolsPackages = with pkgs; [
     inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
     alejandra
-    blueman
     curl
     deadnix
     dig
@@ -25,26 +24,21 @@
     loupe
     lsof
     manga-tui
-    mcp-nixos
-    networkmanagerapplet
     nix-search-tv
     nil
     parted
     parallel
     pciutils
-    resources
     ripgrep
     screen
     smartmontools
     statix
-    steam-run
     tealdeer
     unzip
     usbutils
     wev
     wget
     whois
-    wtype
   ];
 
   devPackages = with pkgs; [
@@ -52,12 +46,10 @@
     astro-language-server
     bubblewrap
     codex
-    docker-compose
-    fnm
     google-lighthouse
     nodejs_24
     pnpm
-    (python312.withPackages (ps:
+    (python3.withPackages (ps:
       with ps; [
         pip
         virtualenv
@@ -66,9 +58,6 @@
       ]))
     spec-kit
     uv
-    tectonic
-    texlab
-    typst
   ];
 
   appsPackages = with pkgs; [
@@ -76,14 +65,11 @@
     claude-code
     vesktop
     element-desktop
-    file-roller
     gimp
     easyeffects
     qpwgraph
     gpu-screen-recorder-gtk
     pear-desktop
-    grim
-    slurp
     satty
     gnome-calculator
     gnome-disk-utility
@@ -94,8 +80,6 @@
     libreoffice
     lutris
     kando
-    mission-center
-    nvtop
     piper
     teams-for-linux
     vivaldi
