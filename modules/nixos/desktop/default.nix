@@ -8,6 +8,7 @@
     ./gaming.nix
     ./greeter
     ./nscd.nix
+    ./unstable-fixes.nix
     ./packages.nix
     ./polkit.nix
     ./ryoku.nix
