@@ -1,4 +1,4 @@
-_: {
+{config, ...}: {
   nixpkgs.overlays = [
     (final: prev: {
       libfprint = prev.libfprint.overrideAttrs (oldAttrs: {
@@ -34,4 +34,11 @@ _: {
   services.fprintd = {
     enable = true;
   };
+
+  # Password first, fingerprint second, for login and the SDDM greeter that
+  # inherits it. With fprintd first, a typed password waited out the reader's
+  # 30 s timeout, and the greeter rejected every retry meanwhile. An empty
+  # password still falls through to the reader.
+  security.pam.services.login.rules.auth.fprintd.order =
+    config.security.pam.services.login.rules.auth.unix.order + 50;
 }
