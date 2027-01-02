@@ -36,7 +36,7 @@
     };
 
     ryoku = {
-      url = "github:aethctl/Ryoku-on-NixOS";
+      url = "github:Ryoku-dev/Ryoku-on-NixOS";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 

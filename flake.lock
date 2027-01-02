@@ -534,17 +534,17 @@
     "ryofilesSrc": {
       "flake": false,
       "locked": {
-        "lastModified": 1798492890,
-        "narHash": "sha256-CCZh23XGxhMwM36J+zNGlqkfAPc4PV94ifabimnhZmA=",
+        "lastModified": 1798619038,
+        "narHash": "sha256-eaOmk+bEdBW02er4KMDQ3Vls+s4jzav1RfHxT8vhak4=",
         "owner": "Ryoku-dev",
         "repo": "ryofiles",
-        "rev": "5e6db5e0c56f8e16b9dfe30bc392b3cbc29c3919",
+        "rev": "0cf3af8bf8505d7a159fcfea0b8fe3a296778b76",
         "type": "github"
       },
       "original": {
         "owner": "Ryoku-dev",
         "repo": "ryofiles",
-        "rev": "5e6db5e0c56f8e16b9dfe30bc392b3cbc29c3919",
+        "rev": "0cf3af8bf8505d7a159fcfea0b8fe3a296778b76",
         "type": "github"
       }
     },
@@ -571,19 +571,18 @@
           "ryokuHyperion",
           "skwdWall"
         ],
-        "umbriel": "umbriel",
-        "umbrielRyokuSrc": "umbrielRyokuSrc"
+        "umbriel": "umbriel"
       },
       "locked": {
-        "lastModified": 1798591976,
-        "narHash": "sha256-fP4cneKdb0OlhLMPJiaZsvAjoybwRzwD0TIwOhzs/X8=",
-        "owner": "aethctl",
+        "lastModified": 1798809051,
+        "narHash": "sha256-4b3OvAzmrKmS5orJMk7VLExIWFTGcFtLOmdringAt68=",
+        "owner": "Ryoku-dev",
         "repo": "Ryoku-on-NixOS",
-        "rev": "eadca50aef5e7320bbe4012a924ba45e762cfd8e",
+        "rev": "644b3875a97541d667bc8bd85e98a78d55066926",
         "type": "github"
       },
       "original": {
-        "owner": "aethctl",
+        "owner": "Ryoku-dev",
         "repo": "Ryoku-on-NixOS",
         "type": "github"
       }
@@ -606,33 +605,33 @@
         "skwdWall": "skwdWall"
       },
       "locked": {
-        "lastModified": 1798311654,
-        "narHash": "sha256-kkKs/BSPjyYKsT4IOYDmQTPa4pOF7HLxF4Sd+X0YA+M=",
+        "lastModified": 1798651377,
+        "narHash": "sha256-TvhQVxlru727TbcxuUoGinBjHDp93VkddnBpzeFvlXI=",
         "owner": "Ryoku-dev",
         "repo": "ryoku",
-        "rev": "f90d8e5e4d2c63d9a2b6b2da69ac4b2ee80c9b7e",
+        "rev": "45b2cc98ad9ae952b704bbfc4246ada506979167",
         "type": "github"
       },
       "original": {
         "owner": "Ryoku-dev",
         "repo": "ryoku",
-        "rev": "f90d8e5e4d2c63d9a2b6b2da69ac4b2ee80c9b7e",
+        "rev": "45b2cc98ad9ae952b704bbfc4246ada506979167",
         "type": "github"
       }
     },
     "ryokuPackagesNixpkgs": {
       "locked": {
-        "lastModified": 1793341285,
-        "narHash": "sha256-Y1CiZ4SoBUjLQyQM/pY+rS2dXD3CHLPstF0lmOc73D4=",
+        "lastModified": 1798585937,
+        "narHash": "sha256-cFFBlN1oB3vUYCTO5xXnLITRXejvLt/Nu7qx63hJFRs=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "1c89083e451e891152365b799595cf7790a43325",
+        "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "1c89083e451e891152365b799595cf7790a43325",
+        "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
         "type": "github"
       }
     },
@@ -707,17 +706,17 @@
     "ryostoreUnified": {
       "flake": false,
       "locked": {
-        "lastModified": 1798509970,
-        "narHash": "sha256-xHSTInlLHWh3CXS4wcToUKHeL2DYtSxbQq3B8LJVdVU=",
+        "lastModified": 1798619259,
+        "narHash": "sha256-hR6U2MiwLYhfmGpu6LwY7DciRPAcLFfHsToFnjwbLVc=",
         "owner": "Ryoku-dev",
         "repo": "ryostore-app",
-        "rev": "2db4998f1318055a92142c0b269bcc4a08b662c2",
+        "rev": "a4dc72d4520a9dabe627ac754c802008aed4bc38",
         "type": "github"
       },
       "original": {
         "owner": "Ryoku-dev",
         "repo": "ryostore-app",
-        "rev": "2db4998f1318055a92142c0b269bcc4a08b662c2",
+        "rev": "a4dc72d4520a9dabe627ac754c802008aed4bc38",
         "type": "github"
       }
     },
@@ -799,34 +798,17 @@
         "xdg-desktop-portal-umbriel": "xdg-desktop-portal-umbriel"
       },
       "locked": {
-        "lastModified": 1796737058,
-        "narHash": "sha256-0/aLp/l3SK/QhtxaOtSSCa1pwCbmDiZQZPasCSR9QsI=",
+        "lastModified": 1797257263,
+        "narHash": "sha256-4lknZohnqxrnUgMvnxrdS9t2eUaJhp6aNgzhd8441Jo=",
         "owner": "noctalia-dev",
         "repo": "umbriel",
-        "rev": "7bf60c5823f2bde80ea5878352dd399c1addbd62",
+        "rev": "612abd99c7713c36c07567bd1126533b5c75dc48",
         "type": "github"
       },
       "original": {
         "owner": "noctalia-dev",
         "repo": "umbriel",
-        "rev": "7bf60c5823f2bde80ea5878352dd399c1addbd62",
-        "type": "github"
-      }
-    },
-    "umbrielRyokuSrc": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797017031,
-        "narHash": "sha256-4+eKlXSAH4V7WXgVH08qheyp/OzZAdOA0rbaeR6/fQA=",
-        "owner": "Ryoku-dev",
-        "repo": "ryoku",
-        "rev": "7561099c2c518c8796adaad7f321ff2bd993d270",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Ryoku-dev",
-        "repo": "ryoku",
-        "rev": "7561099c2c518c8796adaad7f321ff2bd993d270",
+        "rev": "612abd99c7713c36c07567bd1126533b5c75dc48",
         "type": "github"
       }
     },
@@ -864,11 +846,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796568325,
-        "narHash": "sha256-sQZr6xZa+NdxJfNYOTesTMFHvRc9jOhpgCb3Ks0GfpE=",
+        "lastModified": 1797186996,
+        "narHash": "sha256-ZJYtRI16vFnQR6eD8R9oAUUt86ECbj5zPsUVwILhH0c=",
         "owner": "noctalia-dev",
         "repo": "xdg-desktop-portal-umbriel",
-        "rev": "62bb04560bd8a073049259c130533ac8d3126607",
+        "rev": "cec1474cb7f0cdc1ebe1d7087694aeef2d297140",
         "type": "github"
       },
       "original": {
