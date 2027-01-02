@@ -35,13 +35,20 @@ in {
     programs.ryoku = {
       enable = true;
       updateFlake = "/home/jampyvi/nixos";
-      upstreamPackages.enable = false;
       binaryCache.enable = true;
       # Preselects ryoku-niri at the greeter and tells the Hub which
       # compositor this host runs.
       defaultCompositor = "niri";
       browser = null;
       shell = "zsh";
+      apps = {
+        hikari.enable = true;
+        ryofiles.enable = true;
+        ryomanager.enable = true;
+        ryoni.enable = true;
+        ryoport.enable = true;
+        ryotunes.enable = true;
+      };
     };
 
     # A stale *.backup must never wedge activation. Ryoku's materialize step
