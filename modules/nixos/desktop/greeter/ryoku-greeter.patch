@@ -1,0 +1,12 @@
+--- a/ryoku-greeter
++++ b/ryoku-greeter
+@@ -374,6 +374,9 @@
+   [ -n "$selected_card" ] || return 1
+   driver="$(sed -n 's/^DRIVER=//p' "$drm_root/$selected_card/device/uevent" 2>/dev/null)"
+   [ -n "$driver" ] || return 1
++  # The kernel module is "nvidia" but libdrm knows the KMS driver as
++  # "nvidia-drm"; without this modetest fails and every output is dropped.
++  [ "$driver" = nvidia ] && driver=nvidia-drm
+   out="$(modetest -M "$driver" -c 2>/dev/null)" || return 1
+   connected="$(card_connected_names "$selected_card")"
+   printf '%s\n' "$out" | awk -v connected="$connected" '

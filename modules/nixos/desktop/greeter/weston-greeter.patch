@@ -1,0 +1,119 @@
+--- a/libweston/input.c
++++ b/libweston/input.c
+@@ -3724,6 +3724,13 @@
+ 		surf_pos = weston_coord_global_to_surface(pointer->focus,
+ 							  pointer->pos);
+ 
++		/* Greeter build: focus set before this client had a wl_pointer
++		 * leaves focus_serial at 0, and Qt sets no cursor on an enter
++		 * with serial 0. */
++		if (pointer->focus_serial == 0)
++			pointer->focus_serial =
++				wl_display_next_serial(seat->compositor->wl_display);
++
+ 		wl_pointer_send_enter(cr,
+ 				      pointer->focus_serial,
+ 				      pointer->focus->surface->resource,
+--- a/kiosk-shell/kiosk-shell.h
++++ b/kiosk-shell/kiosk-shell.h
+@@ -87,6 +87,9 @@
+ struct kiosk_shell_seat {
+ 	struct weston_seat *seat;
+ 	struct wl_listener seat_destroy_listener;
++	struct kiosk_shell *shell;
++	struct wl_listener caps_changed_listener;
++	bool had_pointer;
+ 	struct weston_surface *focused_surface;
+ 
+ 	struct wl_list link;	/** kiosk_shell::seat_list */
+--- a/kiosk-shell/kiosk-shell.c
++++ b/kiosk-shell/kiosk-shell.c
+@@ -183,6 +183,33 @@
+ static bool
+ kiosk_shell_output_has_app_id(char *config_app_ids, const char *app_id);
+ 
++/* Greeter build: the pointer starts on the leftmost output and no cursor
++ * is drawn where no client is, so bring it to the centre of the first
++ * output that pins apps with app-ids. */
++static void
++kiosk_shell_center_pointer_on_pinned_output(struct kiosk_shell *shell,
++					    struct weston_seat *seat)
++{
++	struct weston_pointer *pointer = weston_seat_get_pointer(seat);
++	struct kiosk_shell_output *shoutput;
++
++	if (!pointer)
++		return;
++
++	wl_list_for_each(shoutput, &shell->output_list, link) {
++		struct weston_output *output = shoutput->output;
++		struct weston_coord_global center;
++
++		if (!shoutput->app_ids)
++			continue;
++
++		center.c = weston_coord(output->pos.c.x + output->width / 2.0,
++				      output->pos.c.y + output->height / 2.0);
++		weston_pointer_move_to(pointer, center);
++		return;
++	}
++}
++
+ static struct kiosk_shell_output *
+ kiosk_shell_surface_find_best_output_for_xwayland(struct kiosk_shell_surface *shsurf)
+ {
+@@ -582,11 +609,24 @@
+ kiosk_shell_seat_destroy(struct kiosk_shell_seat *shseat)
+ {
+ 	wl_list_remove(&shseat->seat_destroy_listener.link);
++	wl_list_remove(&shseat->caps_changed_listener.link);
+ 	wl_list_remove(&shseat->link);
+ 	free(shseat);
+ }
+ 
+ static void
++kiosk_shell_seat_handle_caps_changed(struct wl_listener *listener, void *data)
++{
++	struct kiosk_shell_seat *shseat =
++		container_of(listener, struct kiosk_shell_seat, caps_changed_listener);
++	bool has_pointer = weston_seat_get_pointer(shseat->seat) != NULL;
++
++	if (has_pointer && !shseat->had_pointer)
++		kiosk_shell_center_pointer_on_pinned_output(shseat->shell, shseat->seat);
++	shseat->had_pointer = has_pointer;
++}
++
++static void
+ kiosk_shell_seat_handle_destroy(struct wl_listener *listener, void *data)
+ {
+ 	struct kiosk_shell_seat *shseat =
+@@ -614,10 +654,18 @@
+ 	}
+ 
+ 	shseat->seat = seat;
++	shseat->shell = shell;
+ 
+ 	shseat->seat_destroy_listener.notify = kiosk_shell_seat_handle_destroy;
+ 	wl_signal_add(&seat->destroy_signal, &shseat->seat_destroy_listener);
+ 
++	/* Greeter build: a mouse can show up after the login is mapped (a USB
++	 * hub behind a monitor), and weston then creates the pointer on the
++	 * leftmost output. */
++	shseat->had_pointer = weston_seat_get_pointer(seat) != NULL;
++	shseat->caps_changed_listener.notify = kiosk_shell_seat_handle_caps_changed;
++	wl_signal_add(&seat->updated_caps_signal, &shseat->caps_changed_listener);
++
+ 	wl_list_insert(&shell->seat_list, &shseat->link);
+ 
+ 	return shseat;
+@@ -1070,6 +1118,10 @@
+ 		if (seat && kiosk_seat)
+ 			kiosk_shell_surface_activate(shsurf, kiosk_seat,
+ 						     WESTON_ACTIVATE_FLAG_NONE);
++
++		if (seat && !shsurf->parent && app_id && shoutput &&
++		    kiosk_shell_output_has_app_id(shoutput->app_ids, app_id))
++			kiosk_shell_center_pointer_on_pinned_output(shsurf->shell, seat);
+ 	}
+ 
+ 	if (!is_fullscreen && (buf_offset.c.x != 0 || buf_offset.c.y != 0)) {

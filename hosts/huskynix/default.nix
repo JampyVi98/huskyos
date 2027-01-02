@@ -20,18 +20,7 @@
       };
       gaming.enable = true;
       ryoku.enable = true;
-      # Only the main monitor lights up at the login screen.
-      greeter.outputs = [
-        {
-          name = "DP-9";
-          mode = "off";
-        }
-        {
-          name = "HDMI-A-2";
-          mode = "off";
-        }
-        {name = "DP-10";}
-      ];
+      greeter.primary = "DP-10"; # ASUS 2560x1440
       flatpak = {
         enable = true;
         onCalendar = "weekly";
